@@ -1421,3 +1421,4 @@ html.a11y-contrast .plan-pill{background:#fff !important;color:#000 !important;b
 }
 @media (max-width:760px){.cmp-row:not(.cmp-headrow) .cmp-cell[data-col="לבד ב-AI"]{display:none}.cmp-headrow{margin-bottom:2px;box-shadow:0 6px 10px -8px rgb(var(--shadow-rgb) / .4);border-radius:12px;background:var(--light-bg-alt)}}
 @media (max-width:760px){.pricing .plan[data-n="5"]{order:1}.pricing .plan[data-n="3"]{order:2}.pricing .plan[data-n="1"]{order:3}}
+@media (max-width:760px){.cmp-headrow{position:static !important;top:auto;box-shadow:none;margin-bottom:0}}
