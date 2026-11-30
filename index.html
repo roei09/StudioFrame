@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>הפקת סרטוני AI UGC לעסקים ואיקומרס | סרטוני פרסום לטיקטוק ואינסטגרם</title>
+<title>סרטוני AI UGC לעסקים ואיקומרס, בעברית | TAKE1</title>
 <meta name="description" content="סרטוני AI UGC למוצר שלכם, בלי יום צילום ובלי לשלוח את המוצר. תסריט בעברית, קריינות וכתוביות, וסרטון אנכי מוכן תוך 24–48 שעות מאישור התסריט.">
 <meta name="theme-color" content="#FAF9FD">
 <meta name="color-scheme" content="light">
@@ -32,22 +32,35 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "Service",
-  "serviceType": "הפקת סרטוני AI UGC",
-  "name": "הפקת סרטוני AI UGC לעסקים ואיקומרס",
-  "description": "הפקה מלאה של סרטוני פרסום אנכיים בסגנון UGC באמצעות AI: מחקר מוצר, הוק, תסריט בעברית, בימוי, עריכה, קריינות בעברית, מוזיקה וכתוביות. אספקה תוך 24–48 שעות.",
-  "areaServed": { "@type": "Country", "name": "Israel" },
-  "audience": { "@type": "BusinessAudience", "audienceType": "חנויות איקומרס, דרופשיפרים, מותגים, מנהלי קמפיינים וסוכנויות" },
-  "availableLanguage": "he",
-  "hasOfferCatalog": {
-    "@type": "OfferCatalog",
-    "name": "פורמטים",
-    "itemListElement": [
-      { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "סרטון 15 שניות" } },
-      { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "סרטון 30 שניות" } },
-      { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "סרטון 60 שניות" } }
-    ]
-  }
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://studioframe.roeimizrahi-research.workers.dev/#org",
+      "name": "TAKE1",
+      "url": "https://studioframe.roeimizrahi-research.workers.dev/",
+      "logo": "https://studioframe.roeimizrahi-research.workers.dev/assets/brand/take1-logo-sm.png",
+      "description": "סטודיו להפקת סרטוני AI UGC בעברית לעסקים ואיקומרס."
+    },
+    {
+      "@type": "Service",
+      "serviceType": "הפקת סרטוני AI UGC",
+      "name": "הפקת סרטוני AI UGC לעסקים ואיקומרס",
+      "description": "הפקה מלאה של סרטוני פרסום אנכיים בסגנון UGC באמצעות AI: מחקר מוצר, הוק, תסריט בעברית, בימוי, עריכה, קריינות בעברית, מוזיקה וכתוביות. אספקה תוך 24–48 שעות מאישור התסריט.",
+      "provider": { "@id": "https://studioframe.roeimizrahi-research.workers.dev/#org" },
+      "areaServed": { "@type": "Country", "name": "Israel" },
+      "availableLanguage": "he",
+      "audience": { "@type": "BusinessAudience", "audienceType": "חנויות איקומרס, דרופשיפרים, מותגים, מנהלי קמפיינים וסוכנויות" },
+      "hasOfferCatalog": {
+        "@type": "OfferCatalog",
+        "name": "סרטון בודד לפי אורך (המחירים כוללים מע\"מ)",
+        "itemListElement": [
+          { "@type": "Offer", "price": "199", "priceCurrency": "ILS", "itemOffered": { "@type": "Service", "name": "סרטון 15 שניות" } },
+          { "@type": "Offer", "price": "299", "priceCurrency": "ILS", "itemOffered": { "@type": "Service", "name": "סרטון 30 שניות" } },
+          { "@type": "Offer", "price": "499", "priceCurrency": "ILS", "itemOffered": { "@type": "Service", "name": "סרטון 60 שניות" } }
+        ]
+      }
+    }
+  ]
 }
 </script>
 </head>
@@ -181,6 +194,8 @@
     </div>
   </div>
 </section>
+
+<div class="wrap inline-cta"><p>רוצים סרטון כזה למוצר שלכם?</p><a class="btn btn-primary" href="#contact">לקבל רעיון לסרטון</a><a class="btn btn-ghost" href="#pricing">לראות מחירים</a></div>
 
 <!-- PROCESS -->
 <section class="process" id="process" aria-labelledby="process-title">
@@ -378,6 +393,18 @@
   </div>
 </section>
 
+<!-- TESTIMONIALS (hidden until real testimonials are added in site-config.js) -->
+<section class="reviews theme-light" id="reviews" aria-labelledby="reviews-title" hidden>
+  <div class="wrap">
+    <div class="section-head reviews-head">
+      <h2 id="reviews-title" class="display h2">מה אומרים עלינו</h2>
+    </div>
+    <ul class="reviews-list" data-reviews></ul>
+  </div>
+</section>
+
+<div class="wrap inline-cta"><p>ראיתם את ההבדל? ככה זה עולה אצלנו:</p><a class="btn btn-primary" href="#pricing">למחירים ולחבילות</a></div>
+
 <!-- PRICING -->
 <section class="pricing theme-light" id="pricing" aria-labelledby="pricing-title">
   <div class="wrap">
@@ -477,7 +504,7 @@
 
     <form class="lead" id="lead" novalidate data-lead>
       <h3>ספרו לנו על המוצר</h3>
-      <p class="form-note">בסוף ההודעה נפתחת בוואטסאפ, ואתם רק לוחצים שליחה.</p>
+      <p class="form-note">ממלאים 3 פרטים, וההודעה נפתחת מוכנה בוואטסאפ. אתם רק לוחצים שליחה, ואין צורך להשאיר טלפון.</p>
       <div class="field"><label for="f-name">שם</label><input id="f-name" name="name" autocomplete="name" required></div>
       <div class="field"><label for="f-biz">שם העסק</label><input id="f-biz" name="business" autocomplete="organization" required></div>
       <div class="field"><label for="f-link">קישור לחנות או למוצר</label><input id="f-link" name="link" type="url" inputmode="url" autocomplete="url" spellcheck="false" dir="ltr" placeholder="https://shop.co.il/product…" required></div>
@@ -489,7 +516,7 @@
           <select id="f-len" name="length"><option value="15" selected>15 שניות</option><option value="30">30 שניות</option><option value="60">60 שניות</option><option value="?">עוד לא יודע/ת</option></select>
         </div>
       </div>
-      <div class="field"><label for="f-phone">טלפון</label><input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" required></div>
+
       <button class="btn btn-primary btn-block" type="submit"><svg aria-hidden="true"><use href="#i-wa"/></svg>לשליחה בוואטסאפ</button>
       <p class="form-privacy">הפרטים משמשים רק כדי לחזור אליכם לגבי הסרטון. מסירתם אינה חובה, אבל בלעדיהם לא נוכל לחזור אליכם. פרטים נוספים ב<a href="privacy.html">מדיניות הפרטיות</a>.</p>
       <p class="form-status" role="status" aria-live="polite" data-status></p>
@@ -524,6 +551,8 @@
     </ul>
   </div>
 </footer>
+
+<a class="float-cta" href="#lead" data-float-cta data-wa data-wa-text="היי, ראיתי את האתר ואשמח לשמוע על סרטון למוצר שלי."><svg aria-hidden="true"><use href="#i-wa"/></svg><span class="float-label">השאירו פרטים</span></a>
 
 <div class="mobile-bar" data-mobile-bar>
   <a class="btn btn-ghost" href="#lead" data-wa data-wa-text="היי, ראיתי את האתר ואשמח לשמוע על סרטון למוצר שלי."><svg aria-hidden="true"><use href="#i-wa"/></svg>וואטסאפ</a>

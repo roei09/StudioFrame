@@ -41,6 +41,10 @@
     a.rel = "noopener";
   });
 
+  /* Floating contact button (desktop): WhatsApp when a number is set, otherwise the form */
+  const floatCta = $("[data-float-cta]");
+  if (floatCta && waNumber) { floatCta.classList.add("is-wa"); $(".float-label", floatCta).textContent = "כתבו לנו בוואטסאפ"; }
+
   /* ---------- Footer contact ---------- */
   const contactList = $("[data-contact]");
   if (contactList) {
@@ -52,8 +56,8 @@
     [["instagram", "Instagram"], ["tiktok", "TikTok"], ["facebook", "Facebook"]].forEach(([k, label]) => {
       if (soc[k]) items.push(`<li><a href="${esc(soc[k])}" target="_blank" rel="noopener">${label}</a></li>`);
     });
-    if (items.length) contactList.innerHTML = items.join("");
-    else contactList.remove();
+    if (!items.length) items.push(`<li><a href="#lead">השאירו פרטים בטופס</a></li>`, `<li><a href="#faq">שאלות נפוצות</a></li>`);
+    contactList.innerHTML = items.join("");
   }
 
   /* Latin product/brand terms shouldn't be machine-translated */
@@ -297,6 +301,15 @@
     heroFrame.append(pb); syncHero();
   }
 
+  /* ---------- Testimonials (real ones only; section hidden while empty) ---------- */
+  const reviewsEl = $("[data-reviews]");
+  const reviews = (C.testimonials || []).filter((r) => r && r.quote && r.name);
+  if (reviewsEl && reviews.length) {
+    reviewsEl.innerHTML = reviews.map((r) => `<li class="review"><blockquote><p>${esc(r.quote)}</p></blockquote>
+      <p class="review-by"><strong>${esc(r.name)}</strong>${r.business ? `, ${r.link ? `<a href="${esc(r.link)}" target="_blank" rel="noopener nofollow">${esc(r.business)}</a>` : esc(r.business)}` : ""}</p></li>`).join("");
+    reviewsEl.closest("section").hidden = false;
+  }
+
   /* ---------- Pricing ---------- */
   const inc = $("[data-includes]");
   const incIcons = {
@@ -463,8 +476,7 @@
         `העסק: ${d.business}`,
         `קישור: ${d.link}`,
         `כמות: ${d.qty}`,
-        `אורך: ${d.length === "?" ? "עוד לא יודע/ת" : d.length + " שניות"}`,
-        `טלפון: ${d.phone}`
+        `אורך: ${d.length === "?" ? "עוד לא יודע/ת" : d.length + " שניות"}`
       ].join("\n");
       const w = window.open(waUrl(text), "_blank", "noopener");
       if (!w) location.href = waUrl(text);
@@ -495,7 +507,8 @@
     const hero = $(".hero"), contact = $("#contact");
     if (bar && hero && contact) {
       let pastHero = false, atContact = false;
-      const upd = () => bar.classList.toggle("is-on", pastHero && !atContact);
+      const float = $("[data-float-cta]");
+      const upd = () => { const on = pastHero && !atContact; bar.classList.toggle("is-on", on); if (float) float.classList.toggle("is-on", on); };
       new IntersectionObserver(([en]) => { pastHero = !en.isIntersecting; upd(); }).observe(hero);
       new IntersectionObserver(([en]) => { atContact = en.isIntersecting; upd(); }, { threshold: 0.15 }).observe(contact);
     }

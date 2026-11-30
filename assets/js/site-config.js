@@ -38,11 +38,11 @@ window.SITE_CONFIG = {
 
   seo: {
     siteUrl: "https://studioframe.roeimizrahi-research.workers.dev",         // e.g. "https://www.example.co.il" (used for canonical/OG)
-    title: "הפקת סרטוני AI UGC לעסקים ואיקומרס | סרטוני פרסום לטיקטוק ואינסטגרם",
+    title: "סרטוני AI UGC לעסקים ואיקומרס, בעברית | TAKE1",
     description: "הפקה מלאה של סרטוני AI UGC מבוימים לחנויות איקומרס ומותגים: רעיון, תסריט בעברית, בימוי, עריכה, קריינות וכתוביות. בלי לשלוח מוצר, מוכן תוך 24–48 שעות."
   },
 
-  /* PRICING (₪, VAT included). This file is public (it ships with the site):
+  /* PRICING (₪, VAT included). If you change the single-video prices, also update the "Offer" prices in the JSON-LD block in index.html. This file is public (it ships with the site):
      never put costs or margins here. The pricing rationale lives in private/pricing-notes.md,
      which is not uploaded. The "instead of" price on a package is always
      videos × the single-video price of the same length. */
@@ -64,6 +64,9 @@ window.SITE_CONFIG = {
       gets: ["5 תסריטים מקוריים", "5 הוקים וזוויות שונות"] }
   ],
 
+  /* Client testimonials. ONLY real ones, with the client's permission. The section stays hidden while empty.
+     Example: { quote: "…", name: "דנה", business: "חנות הדוגמה", link: "https://…" }   (link optional) */
+  testimonials: [],
   /* Market comparison: what one UGC video from an Israeli creator typically costs.
      Sources (shown on the site): Mintz Digital price review, checked Nov 2026; Dipy price list.
      Update these if you cite newer sources. */
