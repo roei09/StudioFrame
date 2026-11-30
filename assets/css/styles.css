@@ -1377,3 +1377,46 @@ html.a11y-contrast .plan-pill{background:#fff !important;color:#000 !important;b
   .cmp-row .cmp-cell[data-our-price] .our-price{display:inline}
   .compare .source-note{font-size:.75rem}
 }
+
+/* Phone pass 3 */
+@media (max-width:760px){
+  /* Packages: 3 first, then 5, single last */
+  .pricing .plan[data-n="3"]{order:1}
+  .pricing .plan[data-n="5"]{order:2}
+  .pricing .plan[data-n="1"]{order:3}
+
+  /* Comparison: a real two-column "them vs us" table, us on the right in purple */
+  .cmp-table{border:0;box-shadow:none;background:none;border-radius:0;gap:8px;display:grid}
+  .cmp-headrow{display:grid !important;grid-template-columns:1fr 1fr;gap:8px;position:sticky;top:calc(var(--header-h) + 4px);z-index:2;padding:0;border:0;background:none}
+  .cmp-headrow .cmp-label,.cmp-headrow .cmp-cell[data-col="לבד ב-AI"],.cmp-headrow .cmp-cell:nth-child(3){display:none}
+  .cmp-headrow .cmp-cell{display:block;text-align:center;padding:10px 6px;border-radius:12px;font:700 var(--step-0)/1.2 var(--font-text);border:0}
+  .cmp-headrow .cmp-cell.is-us{order:1;background:var(--key-ink);color:#fff}
+  .cmp-headrow .cmp-cell:not(.is-us){order:2;background:#E9E6F0;color:var(--light-ink)}
+  .cmp-row:not(.cmp-headrow){grid-template-columns:1fr 1fr;gap:6px 8px;padding:12px;border:1px solid var(--light-line);border-radius:16px;background:#fff}
+  .cmp-row:not(.cmp-headrow) .cmp-label{grid-column:1 / -1;order:0;text-align:center;padding:0 0 2px;font-size:.875rem;font-weight:700;color:var(--light-muted)}
+  .cmp-row:not(.cmp-headrow) .cmp-cell{display:block;padding:10px;border-radius:10px;font-size:.875rem;line-height:1.45;text-align:center}
+  .cmp-row:not(.cmp-headrow) .cmp-cell.is-us{order:1;background:rgb(var(--key-ink-rgb) / .1);color:var(--light-ink);font-weight:700;border:1.5px solid rgb(var(--key-ink-rgb) / .35)}
+  .cmp-row:not(.cmp-headrow) .cmp-cell:not(.is-us){order:2;background:var(--light-bg);color:var(--light-muted)}
+  .cmp-row:not(.cmp-headrow) .cmp-cell[data-col]::before{content:"✕";display:block;margin:0 auto 4px;width:22px;height:22px;line-height:22px;border-radius:50%;font-size:.75rem;font-weight:700;background:#FBE3E0;color:#B42318;min-width:0}
+  .cmp-row:not(.cmp-headrow) .cmp-cell[data-col]:not(.is-bad):not(.is-us)::before{content:"–";background:#ECEAF1;color:var(--light-muted)}
+  .cmp-row:not(.cmp-headrow) .cmp-cell.is-us::before{content:"✓" !important;background:#14A44D;color:#fff !important}
+  .cmp-row .cmp-cell[data-our-price] .our-price{display:block}
+  .cmp-row .cmp-cell[data-our-price] .our-price+.our-price::before{content:none}
+
+  /* What's included: centred */
+  .pricing .includes>h3{text-align:center}
+  .pricing .includes>ul{max-width:420px;margin-inline:auto}
+  .inc-head{justify-content:center}
+  .pricing .includes .inc-group li{justify-content:center;text-align:center}
+  .includes-more{text-align:center}
+
+  /* Tighter rhythm between blocks */
+  :root{--section:40px}
+  .section-head{margin-bottom:18px}
+  .why-head{margin-bottom:18px}
+  .cost-head{gap:14px;margin-bottom:18px}
+  .cost-vs{gap:8px}
+  .pricing .includes{margin-top:20px}
+  .pricing-top{margin-bottom:14px}
+}
+@media (max-width:760px){.cmp-row:not(.cmp-headrow) .cmp-cell[data-col="לבד ב-AI"]{display:none}.cmp-headrow{margin-bottom:2px;box-shadow:0 6px 10px -8px rgb(var(--shadow-rgb) / .4);border-radius:12px;background:var(--light-bg-alt)}}

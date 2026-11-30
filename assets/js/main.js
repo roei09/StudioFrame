@@ -290,7 +290,7 @@
           : [`סרטון אחד באורך <bdi dir="ltr">${len}</bdi> שניות`, "תסריט והוק מקוריים", "קריינות וכתוביות בעברית"])
           .map((f) => `<li>${icon("i-check")}<span>${f}</span></li>`).join("") +
           `<li class="feat-gift">${gift}<span>תיקון אחד במתנה <small>(שווי עד <bdi dir="ltr">${fmt(single)}</bdi> ${cur})</small></span></li>`;
-        return `<article class="plan${p.featured ? " featured" : ""}">
+        return `<article class="plan${p.featured ? " featured" : ""}" data-n="${n}">
           ${p.featured ? `<span class="plan-flag">★ הכי משתלם</span>` : ""}
           <div class="plan-top"><h3 class="plan-name">${esc(p.name)}</h3><p class="plan-sub">${esc(p.note || "")}</p></div>
           <div class="plan-pricebox">
