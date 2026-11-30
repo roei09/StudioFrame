@@ -1373,3 +1373,20 @@ html.a11y-contrast .float-cta{background:#000 !important;color:#fff !important}
 .hero-grid>*,.final-grid>*,.pricing .rates>*{min-width:0}
 .hero h1,.display{overflow-wrap:anywhere}
 @media (max-width:760px){.btn{white-space:normal;text-align:center;line-height:1.25;padding-block:10px}}
+
+/* Mobile menu: contact button inside the menu; hidden in the desktop nav (the header has its own) */
+.nav-cta{display:none}
+@media (max-width:960px){
+  .nav .nav-cta{display:block;padding-top:16px}
+  .nav .nav-cta a{width:100%;min-height:54px;border-bottom:0;color:#fff;justify-content:center;border-radius:var(--radius-ui);font-size:var(--step-0)}
+  .nav{box-shadow:0 24px 40px -24px rgb(var(--shadow-rgb) / .45)}
+}
+
+/* Micro-interaction: package cards lift slightly on hover (pointer devices, motion allowed) */
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .plan{transition:transform 250ms var(--ease-out),box-shadow 250ms var(--ease-out)}
+  .plan:hover{transform:translateY(-4px);box-shadow:0 28px 54px -32px rgb(var(--shadow-rgb) / .55)}
+  .plan.featured:hover{transform:translateY(-16px)}
+  .inc-group,.cmp-row{transition:border-color 200ms var(--ease-out)}
+  .pricing .includes li.inc-group:hover{border-color:rgb(var(--key-ink-rgb) / .35)}
+}
