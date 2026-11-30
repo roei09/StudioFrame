@@ -1,0 +1,14 @@
+# Claude Code workspace (installed skills, local launch config)
+.claude/
+
+# Local preview server and design scratch pages
+tools/
+design/
+
+# OS clutter
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Private business notes (costs, margins): never upload
+private/

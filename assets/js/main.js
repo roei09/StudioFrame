@@ -1,0 +1,425 @@
+/* Site behavior. Reads window.SITE_CONFIG (assets/js/site-config.js). No dependencies. */
+(() => {
+  "use strict";
+  const C = window.SITE_CONFIG || {};
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const icon = (id, extra = "") => `<svg aria-hidden="true" ${extra}><use href="#${id}"/></svg>`;
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  const waNumber = ((C.contact && C.contact.whatsapp) || "").replace(/\D/g, "");
+  const waUrl = (text) => `https://wa.me/${waNumber}?text=${encodeURIComponent(text)}`;
+
+  /* ---------- Brand slot ---------- */
+  const brand = C.brand || {};
+  $$("[data-brand]").forEach((el) => {
+    if (brand.logo) {
+      el.innerHTML = `<img src="${esc(brand.logo)}" alt="${esc(brand.logoAlt || brand.name || "")}" width="${Number(brand.logoWidth) || ""}" height="${Number(brand.logoHeight) || 32}" decoding="async">`;
+    } else if (brand.name) {
+      el.innerHTML = `<span class="brand-name">${esc(brand.name)}</span>`;
+    }
+    if (brand.name) el.setAttribute("aria-label", `${brand.name}, לראש העמוד`);
+  });
+  const nameEl = $("[data-brand-name]");
+  if (nameEl) nameEl.textContent = brand.name || "";
+  const yearEl = $("[data-year]");
+  if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+  /* ---------- SEO from config ---------- */
+  if (C.seo && C.seo.siteUrl) {
+    const base = C.seo.siteUrl.replace(/\/$/, "");
+    const canon = $("#canonical");
+    if (canon) canon.href = base + "/";
+  }
+
+  /* ---------- WhatsApp links (fall back to the form when no number) ---------- */
+  $$("[data-wa]").forEach((a) => {
+    if (!waNumber) return; // keeps href="#lead"
+    a.href = waUrl(a.dataset.waText || "");
+    a.target = "_blank";
+    a.rel = "noopener";
+  });
+
+  /* ---------- Footer contact ---------- */
+  const contactList = $("[data-contact]");
+  if (contactList) {
+    const items = [];
+    if (waNumber) items.push(`<li><a href="${waUrl("היי, ראיתי את האתר ואשמח לשמוע פרטים")}" target="_blank" rel="noopener">וואטסאפ</a></li>`);
+    if (C.contact && C.contact.email) items.push(`<li><a href="mailto:${esc(C.contact.email)}" dir="ltr">${esc(C.contact.email)}</a></li>`);
+    if (C.contact && C.contact.phone) items.push(`<li><a href="tel:${esc(C.contact.phone.replace(/[^\d+]/g, ""))}" dir="ltr">${esc(C.contact.phone)}</a></li>`);
+    const soc = C.social || {};
+    [["instagram", "Instagram"], ["tiktok", "TikTok"], ["facebook", "Facebook"]].forEach(([k, label]) => {
+      if (soc[k]) items.push(`<li><a href="${esc(soc[k])}" target="_blank" rel="noopener">${label}</a></li>`);
+    });
+    if (items.length) contactList.innerHTML = items.join("");
+    else contactList.remove();
+  }
+
+  /* Latin product/brand terms shouldn't be machine-translated */
+  $$("bdi:not([dir])").forEach((b) => b.setAttribute("translate", "no"));
+
+  /* ---------- Header: solid on scroll, mobile menu ---------- */
+  const header = $("[data-header]");
+  const onScroll = () => header && header.classList.toggle("is-solid", scrollY > 24);
+  onScroll();
+  addEventListener("scroll", onScroll, { passive: true });
+
+  const menuBtn = $("[data-menu]");
+  const nav = $("#nav");
+  const setMenu = (open) => {
+    if (!menuBtn || !nav) return;
+    menuBtn.setAttribute("aria-expanded", String(open));
+    nav.classList.toggle("is-open", open);
+    header.classList.toggle("menu-open", open);
+    menuBtn.innerHTML = icon(open ? "i-close" : "i-menu") + `<span class="sr">${open ? "סגירת תפריט" : "פתיחת תפריט"}</span>`;
+  };
+  if (menuBtn) {
+    menuBtn.addEventListener("click", () => setMenu(menuBtn.getAttribute("aria-expanded") !== "true"));
+    $$("a", nav).forEach((a) => a.addEventListener("click", () => setMenu(false)));
+    addEventListener("keydown", (e) => { if (e.key === "Escape" && nav.classList.contains("is-open")) { setMenu(false); menuBtn.focus(); } });
+    matchMedia("(min-width: 961px)").addEventListener("change", (m) => m.matches && setMenu(false));
+  }
+
+  /* ---------- Fold secondary columns on phones (open everywhere else, and without JS) ---------- */
+  const folds = $$("details.fold");
+  if (folds.length) {
+    const phone = matchMedia("(max-width: 760px)");
+    const syncFolds = () => folds.forEach((d) => {
+      d.open = !phone.matches;
+      const s = $("summary", d);
+      if (phone.matches) s.removeAttribute("tabindex"); else s.setAttribute("tabindex", "-1");
+    });
+    // On wider screens the columns are plain lists: summaries don't toggle
+    folds.forEach((d) => $("summary", d).addEventListener("click", (e) => { if (!phone.matches) e.preventDefault(); }));
+    syncFolds();
+    phone.addEventListener("change", syncFolds);
+  }
+
+  /* ---------- Showreel ---------- */
+  const track = $("[data-reel-track]");
+  const filtersEl = $("[data-filters]");
+  const reel = $("[data-reel]");
+  const clips = (C.showreel || []).filter((c) => c && c.title);
+  const scenes = ["scene-b", "scene-a", "scene-e", "scene-c", "scene-d", "scene-f"];
+  const artIds = ["serum", "box", "lamp", "charger", "shaker", "jar"];
+
+  if (track && !clips.length) {
+    // Empty state: no work yet → keep the section heading, drop the empty strip and its controls
+    [reel, $(".reel-foot"), filtersEl].forEach((el) => el && el.remove());
+  } else if (track) {
+    track.innerHTML = clips.map((c, i) => {
+      const hasVideo = !!c.src;
+      const media = hasVideo
+        ? `<video playsinline muted loop preload="none" ${c.poster ? `poster="${esc(c.poster)}"` : ""} aria-label="${esc(c.title)}">
+             ${c.webm ? `<source src="${esc(c.webm)}" type="video/webm">` : ""}<source src="${esc(c.src)}" type="video/mp4">
+           </video>
+           <div class="clip-controls">
+             <button class="icon-btn clip-play" type="button" data-play aria-label="הפעלת הסרטון: ${esc(c.title)}">${icon("i-play")}</button>
+             <button class="icon-btn" type="button" data-mute aria-label="הפעלת סאונד" aria-pressed="false">${icon("i-muted")}</button>
+           </div>`
+        : `<div class="pending ${scenes[i % scenes.length]}">
+             ${c.poster ? `<img class="pending-poster" src="${esc(c.poster)}" alt="" loading="lazy" decoding="async">` : (artIds.includes(c.art) ? `<svg class="prod" aria-hidden="true"><use href="#p-${c.art}"/></svg>` : "")}
+             <span class="feed-ui" aria-hidden="true"><span>${icon("i-heart")}</span><span>${icon("i-comment")}</span><span>${icon("i-share")}</span></span>
+             ${Array.isArray(c.hook) && c.hook.length ? `<span class="caption">${c.hook.map((l) => `<span>${esc(l)}</span>`).join("")}</span>` : ""}
+             ${c.length ? `<span class="tc">${esc(c.length)}</span>` : ""}
+           </div>`;
+      const badge = c.concept ? `<span class="badge">דוגמת קונספט</span>` : "";
+      return `<li class="clip" data-cat="${esc(c.category)}">
+        <div class="clip-frame">${media}${badge}</div>
+        <div class="clip-meta"><h3>${esc(c.title)}</h3><p><bdi>${esc(c.category)}</bdi></p><span class="type">${esc(c.type)}</span>${hasVideo ? "" : `<span class="soon">פריים פתיחה והוק</span>`}</div>
+      </li>`;
+    }).join("");
+
+    if (!clips.some((c) => c.concept)) { const n = $("[data-reel-note]"); if (n) n.remove(); }
+
+    // Filters
+    const cats = [...new Set(clips.map((c) => c.category))];
+    if (filtersEl && cats.length > 1) {
+      filtersEl.innerHTML = [`<button class="chip" type="button" aria-pressed="true" data-cat="*">הכל</button>`]
+        .concat(cats.map((c) => `<button class="chip" type="button" aria-pressed="false" data-cat="${esc(c)}"><bdi>${esc(c)}</bdi></button>`)).join("");
+      const applyCat = (cat, fromUser) => {
+        if (cat !== "*" && !cats.includes(cat)) cat = "*";
+        $$(".chip", filtersEl).forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.cat === cat)));
+        $$(".clip", track).forEach((li) => { li.hidden = cat !== "*" && li.dataset.cat !== cat; });
+        if (fromUser) {
+          pauseAll();
+          reel.scrollTo({ left: 0, behavior: reduceMotion ? "auto" : "smooth" });
+          const u = new URL(location.href);
+          if (cat === "*") u.searchParams.delete("cat"); else u.searchParams.set("cat", cat);
+          history.replaceState(null, "", u);
+        }
+        updateReelNav();
+      };
+      filtersEl.addEventListener("click", (e) => {
+        const b = e.target.closest(".chip"); if (b) applyCat(b.dataset.cat, true);
+      });
+      const initial = new URLSearchParams(location.search).get("cat");
+      if (initial) queueMicrotask(() => applyCat(initial, false));
+    } else if (filtersEl) filtersEl.remove();
+
+    // Video controls: one clip plays at a time; pause when off-screen
+    const pauseAll = (except) => $$("video", track).forEach((v) => { if (v !== except && !v.paused) v.pause(); });
+    const syncBtn = (v) => {
+      const b = $("[data-play]", v.parentElement); if (!b) return;
+      const title = b.getAttribute("aria-label").split(": ").slice(1).join(": ");
+      b.innerHTML = icon(v.paused ? "i-play" : "i-pause");
+      b.setAttribute("aria-label", `${v.paused ? "הפעלת" : "עצירת"} הסרטון: ${title}`);
+    };
+    track.addEventListener("click", (e) => {
+      const play = e.target.closest("[data-play]");
+      const mute = e.target.closest("[data-mute]");
+      if (play) {
+        const v = $("video", play.closest(".clip-frame"));
+        if (v.paused) { pauseAll(v); v.play().catch(() => {}); } else v.pause();
+      }
+      if (mute) {
+        const v = $("video", mute.closest(".clip-frame"));
+        v.muted = !v.muted;
+        mute.setAttribute("aria-pressed", String(!v.muted));
+        mute.setAttribute("aria-label", v.muted ? "הפעלת סאונד" : "השתקה");
+        mute.innerHTML = icon(v.muted ? "i-muted" : "i-sound");
+      }
+    });
+    $$("video", track).forEach((v) => { v.addEventListener("play", () => syncBtn(v)); v.addEventListener("pause", () => syncBtn(v)); });
+    if ("IntersectionObserver" in window) {
+      const vio = new IntersectionObserver((ents) => ents.forEach((en) => { if (!en.isIntersecting && !en.target.paused) en.target.pause(); }), { threshold: 0.25 });
+      $$("video", track).forEach((v) => vio.observe(v));
+    }
+
+    // Prev / next (RTL: scrollLeft is 0 at the start and negative going forward)
+    const prev = $("[data-reel-prev]"), next = $("[data-reel-next]");
+    const step = () => { const c = $(".clip:not([hidden])", track); return c ? c.getBoundingClientRect().width + 20 : 300; };
+    const updateReelNav = () => {
+      if (!prev || !next) return;
+      const max = reel.scrollWidth - reel.clientWidth;
+      const pos = Math.abs(reel.scrollLeft);
+      prev.disabled = pos < 4;
+      next.disabled = pos > max - 4;
+    };
+    if (prev && next) {
+      next.addEventListener("click", () => reel.scrollBy({ left: -step(), behavior: reduceMotion ? "auto" : "smooth" }));
+      prev.addEventListener("click", () => reel.scrollBy({ left: step(), behavior: reduceMotion ? "auto" : "smooth" }));
+      reel.addEventListener("scroll", updateReelNav, { passive: true });
+      addEventListener("resize", updateReelNav);
+      updateReelNav();
+    }
+  }
+
+  /* ---------- Hero footage (optional) ---------- */
+  const heroCfg = C.hero || {};
+  const heroFrame = $(".f-main");
+  if (heroFrame && heroCfg.video) {
+    const v = document.createElement("video");
+    v.className = "hero-video";
+    v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = !reduceMotion;
+    v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
+    v.preload = "metadata";
+    if (heroCfg.poster) v.poster = heroCfg.poster;
+    v.innerHTML = (heroCfg.webm ? `<source src="${esc(heroCfg.webm)}" type="video/webm">` : "") + `<source src="${esc(heroCfg.video)}" type="video/mp4">`;
+    heroFrame.prepend(v);
+    heroFrame.classList.add("has-video");
+    // Looping motion > 5s needs a pause control (WCAG 2.2.2)
+    const stage = heroFrame.closest(".stage");
+    if (stage) stage.removeAttribute("aria-hidden");
+    $$(".frame", stage).forEach((f) => { if (f !== heroFrame) f.setAttribute("aria-hidden", "true"); });
+    $$(".tc,.rec", heroFrame).forEach((el) => el.setAttribute("aria-hidden", "true"));
+    v.setAttribute("aria-hidden", "true");
+    const pb = document.createElement("button");
+    pb.type = "button"; pb.className = "icon-btn hero-pause";
+    const syncHero = () => { pb.innerHTML = icon(v.paused ? "i-play" : "i-pause"); pb.setAttribute("aria-label", v.paused ? "הפעלת סרטון הפתיחה" : "עצירת סרטון הפתיחה"); };
+    pb.addEventListener("click", () => (v.paused ? v.play().catch(() => {}) : v.pause()));
+    v.addEventListener("play", syncHero); v.addEventListener("pause", syncHero);
+    heroFrame.append(pb); syncHero();
+  }
+
+  /* ---------- Pricing ---------- */
+  const inc = $("[data-includes]");
+  const incIcons = {
+    idea: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>',
+    film: '<rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/>',
+    box: '<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9zM4 7.5 12 12l8-4.5M12 12v9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>'
+  };
+  if (inc) inc.innerHTML = (C.packageIncludes || []).map((g) => typeof g === "string"
+    ? `<li>${icon("i-check")}${esc(g)}</li>`
+    : `<li class="inc-group"><div class="inc-head"><span class="inc-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${incIcons[g.icon] || ""}</svg></span><h4>${esc(g.title)}</h4></div>
+        <ul>${g.items.map((t) => `<li>${icon("i-check")}<span>${esc(t)}</span></li>`).join("")}</ul></li>`).join("");
+
+  const rates = $("[data-rates]");
+  if (rates) {
+    const cur = C.currency || "₪";
+    const nf = new Intl.NumberFormat("he-IL");
+    const fmt = (n) => nf.format(Math.round(Number(n)));
+    const money = (n) => `<bdi dir="ltr">${fmt(n)}</bdi> ${cur}`;
+    const P = C.prices || {};
+    const lengths = Object.keys(P).map(Number).sort((a, b) => a - b);
+    const mk = C.market || {};
+    const hasMarket = Number(mk.creatorMin) > 0 && Number(mk.creatorMax) > 0;
+    const rev = C.revisions || {};
+    let len = lengths.includes(Number(C.defaultLength)) ? Number(C.defaultLength) : lengths[0];
+
+    // Length switch (15 / 30 / 60 seconds)
+    const sw = document.createElement("div");
+    sw.className = "len-switch"; sw.setAttribute("role", "group"); sw.setAttribute("aria-label", "אורך הסרטון");
+    sw.innerHTML = `<span class="len-label">אורך הסרטון:</span>` +
+      lengths.map((l) => `<button type="button" data-len="${l}" aria-pressed="false"><bdi dir="ltr">${l}</bdi> שניות</button>`).join("");
+    if (lengths.length) rates.before(sw);
+    if (C.vatIncluded) { const v = document.createElement("p"); v.className = "vat-note"; v.textContent = "כל המחירים כוללים מע\"מ. בלי עלויות נוספות שמתגלות בסוף."; sw.after(v); }
+
+
+    const revSlot = $("[data-rev-note]");
+    const render = () => {
+      const tbl = P[len] || {};
+      const single = Number(tbl[1]) || 0;
+      rates.innerHTML = (C.packages || []).map((p) => {
+        const n = Number(p.videos) || 1;
+        const price = Number(tbl[n]);
+        const hasPrice = price > 0;
+        const anchor = single * n;
+        const save = hasPrice && n > 1 && anchor > price ? anchor - price : 0;
+        const pct = save ? Math.round((save / anchor) * 100) : 0;
+        const msg = `היי, ראיתי באתר את ${p.name} של ${len} שניות${hasPrice ? ` (${fmt(price)} ${cur})` : ""} ואשמח להתחיל.`;
+        const href = waNumber ? waUrl(msg) : "#lead";
+        const ext = waNumber ? ` target="_blank" rel="noopener"` : ` data-pick="${esc(p.videos)}"`;
+        const gift = `<svg class="perk-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM3 7.5h18V11H3zM12 7.5V21M12 7.5S10.5 3 8 3.6C6 4.1 6.6 7.5 12 7.5zM12 7.5S13.5 3 16 3.6c2 .5 1.4 3.9-4 3.9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+        // Upsell: what the next-smaller package costs, so the step up is visible (real numbers only)
+        const smaller = (C.packages || []).map((q) => Number(q.videos)).filter((v) => v < n).sort((a, b) => b - a)[0];
+        const stepUp = smaller && Number(tbl[smaller]) > 0 ? price - Number(tbl[smaller]) : 0;
+        const feats = (n > 1
+          ? [`${n} סרטונים באורך <bdi dir="ltr">${len}</bdi> שניות`, `${n} תסריטים והוקים מקוריים`, `${n} זוויות שונות לבדיקה במודעות`, "קריינות וכתוביות בעברית"]
+          : [`סרטון אחד באורך <bdi dir="ltr">${len}</bdi> שניות`, "תסריט והוק מקוריים", "קריינות וכתוביות בעברית"])
+          .map((f) => `<li>${icon("i-check")}<span>${f}</span></li>`).join("") +
+          `<li class="feat-gift">${gift}<span>תיקון אחד במתנה <small>(שווי עד <bdi dir="ltr">${fmt(single)}</bdi> ${cur})</small></span></li>`;
+        return `<article class="plan${p.featured ? " featured" : ""}">
+          ${p.featured ? `<span class="plan-flag">★ הכי משתלם</span>` : ""}
+          <div class="plan-top"><h3 class="plan-name">${esc(p.name)}</h3><p class="plan-sub">${esc(p.note || "")}</p></div>
+          <div class="plan-pricebox">
+            ${hasPrice ? `<span class="plan-amount"><bdi dir="ltr">${fmt(price)}</bdi><span class="plan-cur">${cur}</span></span>
+            <p class="plan-line">${save ? `<s class="plan-old"><span class="sr">במקום </span><bdi dir="ltr">${fmt(anchor)}</bdi> ${cur}</s><span class="plan-pill">חוסכים <bdi dir="ltr">${fmt(save)}</bdi> ${cur}</span>` : `<span class="plan-quiet">מחיר לסרטון אחד</span>`}</p>
+            ${n > 1 ? `<p class="plan-unit"><strong><bdi dir="ltr">${fmt(price / n)}</bdi> ${cur} לסרטון</strong> במקום <bdi dir="ltr">${fmt(single)}</bdi> ${cur}</p>` : `<p class="plan-unit">&nbsp;</p>`}` : ""}
+          </div>
+          <ul class="plan-feats">${feats}</ul>
+          <div class="plan-action">
+            <a class="btn ${p.featured ? "btn-primary" : "btn-ghost"} plan-cta" href="${href}"${ext} aria-label="להזמין ${esc(p.name)} של ${len} שניות">${p.featured ? "אני רוצה את החבילה הזו" : "להזמין"}</a>
+            ${p.featured && stepUp > 0 ? `<p class="plan-upsell">רק <strong><bdi dir="ltr">${fmt(stepUp)}</bdi> ${cur}</strong> יותר מ-${smaller} סרטונים, ומקבלים עוד ${n - smaller}</p>` : ""}
+          </div>
+        </article>`;
+      }).join("");
+      if (revSlot && rev.paidPrice) revSlot.innerHTML = `<p><strong>תיקון אחד בחינם בכל הזמנה, עלינו</strong>: בסרטון בודד או בסרטון אחד לבחירתכם מתוך החבילה, בשווי של עד <bdi dir="ltr">${fmt(single)}</bdi> ${cur}. כל תיקון נוסף: <bdi dir="ltr">${fmt(rev.paidPrice)}</bdi> ${cur} (עד 4 תיקונים לסרטון). שינוי קונספט, דמות או תסריט שכבר אושר הוא הפקה חדשה.</p>`;
+      sw.querySelectorAll("[data-len]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.len) === len)));
+    };    sw.addEventListener("click", (e) => { const b = e.target.closest("[data-len]"); if (!b) return; len = Number(b.dataset.len); render(); });
+    render();
+
+    // Prices per length in the "which length" section and the comparison table
+    $$("[data-len-price]").forEach((el) => { const v = Number((P[el.dataset.lenPrice] || {})[1]); if (v) el.innerHTML = `סרטון בודד: ${money(v)}`; });
+    const ourCell = $("[data-our-price]");
+    const perVideo = lengths.flatMap((l) => Object.entries(P[l]).map(([n, v]) => Number(v) / Number(n))).filter((v) => v > 0);
+    const singles = lengths.map((l) => Number(P[l][1])).filter((v) => v > 0);
+    const ourFrom = $("[data-our-from]"); if (ourFrom && perVideo.length) ourFrom.textContent = fmt(Math.min(...perVideo));
+    if (ourCell && perVideo.length && singles.length) ourCell.innerHTML =
+      `<span class="our-price">סרטון בודד מ-${money(Math.min(...singles))}</span><span class="our-price">בחבילה מ-${money(Math.min(...perVideo))} לסרטון</span><a class="our-price-link" href="#pricing">לכל המחירים</a>`;
+
+    // Without WhatsApp: preselect the package in the form
+    rates.addEventListener("click", (e) => {
+      const a = e.target.closest("[data-pick]"); if (!a) return;
+      const sel = $("#f-qty"); if (!sel) return;
+      const n = a.dataset.pick;
+      const opt = [...sel.options].find((o) => o.text.startsWith(n === "1" ? "סרטון אחד" : n + " "));
+      if (opt) sel.value = opt.value;
+      const ls = $("#f-len"); if (ls) ls.value = String(len);
+    });
+  }
+  /* ---------- Lead form → WhatsApp ---------- */
+  const form = $("[data-lead]");
+  if (form) {
+    const status = $("[data-status]", form);
+    const msgs = {
+      name: "נא למלא שם.",
+      business: "נא למלא את שם העסק.",
+      link: "נא להדביק קישור מלא לחנות או למוצר, שמתחיל ב-https://",
+      phone: "נא למלא מספר טלפון תקין."
+    };
+    const setErr = (input, text) => {
+      const field = input.closest(".field");
+      let el = $(".err", field);
+      if (text) {
+        if (!el) { el = document.createElement("p"); el.className = "err"; el.id = input.id + "-err"; field.append(el); }
+        el.textContent = text;
+        input.setAttribute("aria-invalid", "true");
+        input.setAttribute("aria-describedby", el.id);
+      } else {
+        if (el) el.remove();
+        input.removeAttribute("aria-invalid");
+        input.removeAttribute("aria-describedby");
+      }
+    };
+    const check = (input) => {
+      const v = input.value.trim();
+      let bad = !v;
+      if (!bad && input.name === "link") { try { const u = new URL(v); bad = !/^https?:$/.test(u.protocol); } catch { bad = true; } }
+      if (!bad && input.name === "phone") bad = v.replace(/\D/g, "").length < 9;
+      setErr(input, bad ? msgs[input.name] : "");
+      return !bad;
+    };
+    $$("input[required]", form).forEach((i) => i.addEventListener("blur", () => { if (i.value) check(i); }));
+    $$("input[required]", form).forEach((i) => i.addEventListener("input", () => { if (i.getAttribute("aria-invalid")) check(i); }));
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      status.className = "form-status";
+      const inputs = $$("input[required]", form);
+      const bad = inputs.filter((i) => !check(i));
+      if (bad.length) { bad[0].focus(); status.textContent = ""; return; }
+      if (!waNumber) {
+        status.classList.add("is-error");
+        status.textContent = "הטופס עוד לא מחובר (חסר מספר וואטסאפ בקובץ ההגדרות).";
+        console.warn("SITE_CONFIG.contact.whatsapp is empty: the lead form cannot deliver.");
+        return;
+      }
+      const d = Object.fromEntries(new FormData(form));
+      const text = [
+        "היי, ראיתי את האתר ואשמח לסרטון למוצר שלי.",
+        `שם: ${d.name}`,
+        `העסק: ${d.business}`,
+        `קישור: ${d.link}`,
+        `כמות: ${d.qty}`,
+        `אורך: ${d.length === "?" ? "עוד לא יודע/ת" : d.length + " שניות"}`,
+        `טלפון: ${d.phone}`
+      ].join("\n");
+      const w = window.open(waUrl(text), "_blank", "noopener");
+      if (!w) location.href = waUrl(text);
+      status.classList.add("is-ok");
+      status.textContent = "ההודעה נפתחה בוואטסאפ. לחצו שליחה, ונחזור אליכם.";
+    });
+  }
+
+  /* ---------- Scroll-linked states ---------- */
+  if ("IntersectionObserver" in window) {
+    // One-time heading reveal + services bars
+    const once = new IntersectionObserver((ents) => ents.forEach((en) => {
+      if (en.isIntersecting) { en.target.classList.add("in"); once.unobserve(en.target); }
+    }), { rootMargin: "0px 0px -12% 0px" });
+    $$("main section:not(.hero) h2").forEach((h) => { h.classList.add("reveal"); once.observe(h); });
+    $$(".format").forEach((f) => once.observe(f));
+    // Card groups enter together with a short stagger
+    $$(".band-grid, .why-list, .steps, .terms-grid, .cmp, .rates").forEach((g) => { g.classList.add("stagger"); once.observe(g); });
+
+    // Process: light the step in view
+    const steps = $$(".step");
+    const sio = new IntersectionObserver((ents) => ents.forEach((en) => en.isIntersecting && en.target.classList.add("is-on")),
+      { rootMargin: "0px 0px -45% 0px" });
+    steps.forEach((s) => sio.observe(s));
+
+    // Mobile bar: after the hero, hidden while the contact section is on screen
+    const bar = $("[data-mobile-bar]");
+    const hero = $(".hero"), contact = $("#contact");
+    if (bar && hero && contact) {
+      let pastHero = false, atContact = false;
+      const upd = () => bar.classList.toggle("is-on", pastHero && !atContact);
+      new IntersectionObserver(([en]) => { pastHero = !en.isIntersecting; upd(); }).observe(hero);
+      new IntersectionObserver(([en]) => { atContact = en.isIntersecting; upd(); }, { threshold: 0.15 }).observe(contact);
+    }
+  } else {
+    $$(".step").forEach((s) => s.classList.add("is-on"));
+  }
+})();
