@@ -307,7 +307,23 @@
       }).join("");
       if (revSlot && rev.paidPrice) revSlot.innerHTML = `<p><strong>תיקון אחד בחינם בכל הזמנה, עלינו</strong>: בסרטון בודד או בסרטון אחד לבחירתכם מתוך החבילה, בשווי של עד <bdi dir="ltr">${fmt(single)}</bdi> ${cur}. כל תיקון נוסף: <bdi dir="ltr">${fmt(rev.paidPrice)}</bdi> ${cur} (עד 4 תיקונים לסרטון). שינוי קונספט, דמות או תסריט שכבר אושר הוא הפקה חדשה.</p>`;
       sw.querySelectorAll("[data-len]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.len) === len)));
-    };    sw.addEventListener("click", (e) => { const b = e.target.closest("[data-len]"); if (!b) return; len = Number(b.dataset.len); render(); });
+    };    sw.addEventListener("click", (e) => { const b = e.target.closest("[data-len]"); if (!b) return; len = Number(b.dataset.len); render(); syncHint(); });
+
+    // Phone: packages swipe sideways; dots show which one is in view
+    const hint = document.createElement("div");
+    hint.className = "swipe-hint"; hint.setAttribute("aria-hidden", "true");
+    rates.after(hint);
+    const syncHint = () => {
+      const cards = $$(".plan", rates).sort((a, b) => b.getBoundingClientRect().right - a.getBoundingClientRect().right);
+      if (hint.children.length !== cards.length) hint.innerHTML = cards.map(() => "<span></span>").join("");
+      const mid = rates.getBoundingClientRect().left + rates.clientWidth / 2;
+      let best = 0, bestD = Infinity;
+      cards.forEach((c, i) => { const r = c.getBoundingClientRect(); const d = Math.abs(r.left + r.width / 2 - mid); if (d < bestD) { bestD = d; best = i; } });
+      [...hint.children].forEach((s, i) => s.classList.toggle("on", i === best));
+    };
+    rates.addEventListener("scroll", () => requestAnimationFrame(syncHint), { passive: true });
+    addEventListener("resize", syncHint);
+    setTimeout(syncHint, 0); // after the first render below
     render();
 
     // Prices per length in the "which length" section and the comparison table

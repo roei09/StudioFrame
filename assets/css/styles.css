@@ -1308,3 +1308,72 @@ html.a11y-contrast .plan-pill{background:#fff !important;color:#000 !important;b
 @media (max-width:960px){.showreel .filters{justify-content:flex-start}}
 @media (min-width:1181px){.showreel .reel-track{--cols:6;--gap:20px}.showreel .clip{max-width:240px}}
 @media (min-width:961px) and (max-width:1180px){.showreel .reel-track{--cols:3}.showreel .clip{max-width:260px}}
+
+/* =====================================================================
+   Phone pass 2: comparison, lengths, pricing, inclusions
+   ===================================================================== */
+@media (max-width:760px){
+  /* Comparison: one card per topic, "with us" first and highlighted */
+  .cmp-table{border-radius:18px}
+  .cmp-row{grid-template-columns:1fr;padding:14px 14px 12px;gap:6px}
+  .cmp-label{grid-column:auto;padding:0 0 4px;background:none;font-size:var(--step-0);font-weight:700}
+  .cmp-cell,.cmp-cell:first-of-type,.cmp-label+.cmp-cell{display:flex;flex-direction:row;align-items:baseline;gap:8px;padding:8px 10px;border:0;border-radius:10px;font-size:.875rem;line-height:1.45}
+  .cmp-cell[data-col]::before,.cmp-row:not(.cmp-headrow) .cmp-cell.is-us::before{content:attr(data-col) ":";display:inline;flex:none;min-width:84px;margin:0;font-size:.8125rem;font-weight:600;color:var(--light-muted)}
+  .cmp-row .cmp-cell.is-us{order:-1;background:rgb(var(--key-ink-rgb) / .09);font-weight:700;color:var(--light-ink)}
+  .cmp-row .cmp-cell.is-us::before{color:var(--key-ink) !important}
+  .cmp-row .cmp-label{order:-2}
+  .cmp-cell:not(.is-us){background:var(--light-bg);color:var(--light-muted)}
+  .cmp-cell.is-bad{color:#8A2F2F}
+  .our-price,.our-price-link{display:inline}
+  .our-price+.our-price::before{content:" · "}
+  .our-price-link{display:none}
+
+  /* Which length: three compact cards, no ruler */
+  .ruler{padding:6px 16px;border-radius:18px}
+  .ruler-scale,.format-bar,.format-visual,.uses{display:none !important}
+  .format{padding-block:16px;row-gap:0}
+  .format-body header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:6px}
+  .format-body header .dur{order:-1;padding:3px 10px;border-radius:999px;background:rgb(var(--key-ink-rgb) / .1);font-size:.8125rem}
+  .format-body .len-price{display:inline;margin:0;font-size:.8125rem;color:var(--light-muted)}
+  .format-body header h3{flex-basis:100%;font-size:1.75rem}
+  .format-body p{font-size:var(--step--1);line-height:1.55}
+
+  /* Pricing: swipe between packages, same cards as desktop */
+  .pricing .rates{display:flex;gap:14px;max-width:none;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;
+    margin-inline:calc(var(--gutter) * -1);padding:18px var(--gutter) 10px;scroll-padding-inline:var(--gutter)}
+  .pricing .rates::-webkit-scrollbar{display:none}
+  .pricing .plan{flex:0 0 86%;scroll-snap-align:center;grid-template-rows:none;display:flex;flex-direction:column;padding:26px 20px 20px}
+  .pricing .plan .plan-action{margin-top:auto}
+  .plan .plan-amount{font-size:3.25rem}
+  .plan-feats{padding:14px 0 16px;gap:8px}
+  .plan-feats li{font-size:var(--step--1)}
+  .swipe-hint{display:flex;justify-content:center;gap:6px;margin-top:4px}
+  .swipe-hint span{width:7px;height:7px;border-radius:50%;background:var(--light-line);transition:background-color 200ms var(--ease-out),width 200ms var(--ease-out)}
+  .swipe-hint span.on{width:20px;border-radius:4px;background:var(--key-ink)}
+  .rev-slot{margin-top:14px}
+  .rev-slot p{font-size:.8125rem;padding:12px 14px}
+
+  /* Inclusions: tighter cards */
+  .pricing .includes{margin-top:28px}
+  .pricing .includes>h3{font-size:var(--step-1)}
+  .pricing .includes>ul{gap:10px}
+  .pricing .includes li.inc-group{padding:14px 16px}
+  .inc-head{margin-bottom:10px;padding-bottom:10px}
+  .inc-ic{width:32px;height:32px;border-radius:10px}
+  .inc-ic svg{width:18px;height:18px}
+  .pricing .includes .inc-group li{font-size:var(--step--1)}
+  .pricing .includes .inc-group ul{gap:6px}
+
+  /* Comparison headline boxes a bit tighter */
+  .cost-vs>div{padding:16px 18px}
+}
+@media (min-width:761px){.swipe-hint{display:none}}
+@media (max-width:760px){
+  .cmp-row .cmp-cell[data-col="לבד ב-AI"]{display:none}
+  .cmp-row{padding:12px 12px 10px;gap:5px}
+  .cmp-cell,.cmp-cell:first-of-type,.cmp-label+.cmp-cell{padding:7px 10px}
+  .cmp-row .cmp-cell[data-our-price]{display:block}
+  .cmp-row .cmp-cell[data-our-price]::before{display:inline-block;margin-inline-end:8px}
+  .cmp-row .cmp-cell[data-our-price] .our-price{display:inline}
+  .compare .source-note{font-size:.75rem}
+}
