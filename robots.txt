@@ -1,7 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /design/
-Disallow: /tools/
 
-# Before launch: uncomment and set your real domain (same as seo.siteUrl in assets/js/site-config.js)
-# Sitemap: https://YOUR-DOMAIN/sitemap.xml
+Sitemap: https://studioframe.roeimizrahi-research.workers.dev/sitemap.xml

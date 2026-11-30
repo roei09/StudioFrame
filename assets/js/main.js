@@ -111,12 +111,13 @@
     track.innerHTML = clips.map((c, i) => {
       const hasVideo = !!c.src;
       const media = hasVideo
-        ? `<video playsinline muted loop preload="none" ${c.poster ? `poster="${esc(c.poster)}"` : ""} aria-label="${esc(c.title)}">
+        ? `<video playsinline muted loop preload="none" ${c.poster ? `data-poster="${esc(c.poster)}"` : ""} aria-label="${esc(c.title)}" data-idx="${i}">
              ${c.webm ? `<source src="${esc(c.webm)}" type="video/webm">` : ""}<source src="${esc(c.src)}" type="video/mp4">
            </video>
            <div class="clip-controls">
              <button class="icon-btn clip-play" type="button" data-play aria-label="הפעלת הסרטון: ${esc(c.title)}">${icon("i-play")}</button>
              <button class="icon-btn" type="button" data-mute aria-label="הפעלת סאונד" aria-pressed="false">${icon("i-muted")}</button>
+             <button class="icon-btn clip-expand" type="button" data-expand aria-label="צפייה מוגדלת: ${esc(c.title)}">${icon("i-expand")}</button>
            </div>`
         : `<div class="pending ${scenes[i % scenes.length]}">
              ${c.poster ? `<img class="pending-poster" src="${esc(c.poster)}" alt="" loading="lazy" decoding="async">` : (artIds.includes(c.art) ? `<svg class="prod" aria-hidden="true"><use href="#p-${c.art}"/></svg>` : "")}
@@ -187,6 +188,69 @@
       $$("video", track).forEach((v) => vio.observe(v));
     }
 
+    // Lazy posters: only fetch a poster when the clip is close to the viewport
+    const lazyPosters = $$("video[data-poster]", track);
+    if ("IntersectionObserver" in window) {
+      const pio = new IntersectionObserver((ents) => ents.forEach((en) => {
+        if (en.isIntersecting) { en.target.poster = en.target.dataset.poster; pio.unobserve(en.target); }
+      }), { rootMargin: "300px" });
+      lazyPosters.forEach((v) => pio.observe(v));
+    } else lazyPosters.forEach((v) => (v.poster = v.dataset.poster));
+
+    // Desktop hover preview (muted), never under reduced motion
+    if (!reduceMotion && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      $$(".clip-frame", track).forEach((f) => {
+        const v = $("video", f); if (!v) return;
+        f.addEventListener("pointerenter", () => { if (v.paused && v.muted) { v.dataset.preview = "1"; v.play().catch(() => {}); } });
+        f.addEventListener("pointerleave", () => { if (v.dataset.preview) { v.pause(); delete v.dataset.preview; } });
+      });
+    }
+
+    // Enlarged viewing: one native <dialog> player shared by all clips
+    const videoClips = clips.map((c, i) => ({ ...c, i })).filter((c) => c.src);
+    if (videoClips.length) {
+      const dlg = document.createElement("dialog");
+      dlg.className = "lightbox";
+      dlg.setAttribute("aria-label", "צפייה בסרטון");
+      dlg.innerHTML = `<div class="lb-inner">
+          <button class="icon-btn lb-close" type="button" aria-label="סגירה">${icon("i-close")}</button>
+          <div class="lb-stage"><video class="lb-video" controls playsinline preload="metadata"></video></div>
+          <div class="lb-bar">
+            <button class="icon-btn lb-prev" type="button" aria-label="לסרטון הקודם">${icon("i-chev-prev")}</button>
+            <div class="lb-meta"><p class="lb-title"></p><p class="lb-cat"></p></div>
+            <button class="icon-btn lb-next" type="button" aria-label="לסרטון הבא">${icon("i-chev-next")}</button>
+          </div>
+        </div>`;
+      document.body.append(dlg);
+      const lv = $(".lb-video", dlg);
+      let cur = 0, opener = null;
+      const show = (k) => {
+        cur = (k + videoClips.length) % videoClips.length;
+        const c = videoClips[cur];
+        lv.innerHTML = (c.webm ? `<source src="${esc(c.webm)}" type="video/webm">` : "") + `<source src="${esc(c.src)}" type="video/mp4">`;
+        if (c.poster) lv.poster = c.poster; else lv.removeAttribute("poster");
+        lv.load(); lv.muted = false; lv.play().catch(() => {});
+        $(".lb-title", dlg).textContent = c.title;
+        $(".lb-cat", dlg).textContent = c.category || "";
+        $$(".lb-prev,.lb-next", dlg).forEach((b) => (b.hidden = videoClips.length < 2));
+      };
+      const open = (idx, from) => { pauseAll(); opener = from; show(videoClips.findIndex((c) => c.i === idx)); dlg.showModal(); };
+      dlg.addEventListener("close", () => { lv.pause(); lv.removeAttribute("src"); lv.innerHTML = ""; lv.load(); if (opener) opener.focus(); });
+      $(".lb-close", dlg).addEventListener("click", () => dlg.close());
+      $(".lb-next", dlg).addEventListener("click", () => show(cur + 1));
+      $(".lb-prev", dlg).addEventListener("click", () => show(cur - 1));
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); }); // click on the backdrop
+      dlg.addEventListener("keydown", (e) => {
+        if (e.target === lv) return; // let the native player keep its own arrow keys
+        if (e.key === "ArrowLeft") show(cur + 1);
+        if (e.key === "ArrowRight") show(cur - 1);
+      });
+      track.addEventListener("click", (e) => {
+        const ex = e.target.closest("[data-expand]"); if (!ex) return;
+        const v = $("video", ex.closest(".clip-frame"));
+        open(Number(v.dataset.idx), ex);
+      });
+    }
     // Prev / next (RTL: scrollLeft is 0 at the start and negative going forward)
     const prev = $("[data-reel-prev]"), next = $("[data-reel-next]");
     const step = () => { const c = $(".clip:not([hidden])", track); return c ? c.getBoundingClientRect().width + 20 : 300; };
@@ -331,7 +395,7 @@
     const ourCell = $("[data-our-price]");
     const perVideo = lengths.flatMap((l) => Object.entries(P[l]).map(([n, v]) => Number(v) / Number(n))).filter((v) => v > 0);
     const singles = lengths.map((l) => Number(P[l][1])).filter((v) => v > 0);
-    const ourFrom = $("[data-our-from]"); if (ourFrom && perVideo.length) ourFrom.textContent = fmt(Math.min(...perVideo));
+    if (perVideo.length) $$("[data-our-from]").forEach((el) => (el.textContent = fmt(Math.min(...perVideo))));
     if (ourCell && perVideo.length && singles.length) ourCell.innerHTML =
       `<span class="our-price">סרטון בודד מ-${money(Math.min(...singles))}</span><span class="our-price">בחבילה מ-${money(Math.min(...perVideo))} לסרטון</span><a class="our-price-link" href="#pricing">לכל המחירים</a>`;
 

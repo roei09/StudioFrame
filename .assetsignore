@@ -1,0 +1,13 @@
+# Files in the repository that must NOT be published on the live site (Cloudflare Workers static assets)
+.git
+.gitignore
+.assetsignore
+.claude
+private
+tools
+design
+*.md
+start-site.cmd
+assets/brand/take1-source.png
+assets/brand/take1-source.webp
+assets/brand/take1-logo.png

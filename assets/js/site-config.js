@@ -8,9 +8,9 @@
 window.SITE_CONFIG = {
   brand: {
     name: "TAKE1",       // Empty = no name shown anywhere.
-    logo: "assets/brand/take1-logo.png", // path to SVG/PNG. Empty = neutral slot.
-    logoWidth: 735,      // intrinsic size of the logo file (prevents layout shift)
-    logoHeight: 363,
+    logo: "assets/brand/take1-logo-sm.png", // path to SVG/PNG. Empty = neutral slot.
+    logoWidth: 324,      // intrinsic size of the logo file (prevents layout shift)
+    logoHeight: 160,
     logoAlt: "TAKE1 – AI UGC Production"
   },
 
@@ -37,7 +37,7 @@ window.SITE_CONFIG = {
   },
 
   seo: {
-    siteUrl: "",         // e.g. "https://www.example.co.il" (used for canonical/OG)
+    siteUrl: "https://studioframe.roeimizrahi-research.workers.dev",         // e.g. "https://www.example.co.il" (used for canonical/OG)
     title: "הפקת סרטוני AI UGC לעסקים ואיקומרס | סרטוני פרסום לטיקטוק ואינסטגרם",
     description: "הפקה מלאה של סרטוני AI UGC מבוימים לחנויות איקומרס ומותגים: רעיון, תסריט בעברית, בימוי, עריכה, קריינות וכתוביות. בלי לשלוח מוצר, מוכן תוך 24–48 שעות."
   },
@@ -77,10 +77,17 @@ window.SITE_CONFIG = {
     { title: "הפקה ועריכה", icon: "film", items: ["בימוי כל סצנה, בלי תבניות", "עריכה, מוזיקה וכתוביות", "קריינות בעברית"] },
     { title: "מסירה וזכויות", icon: "box", items: ["MP4 אנכי 9:16, מוכן להעלאה", "תוך 24–48 שעות מאישור התסריט", "שימוש ללא הגבלת זמן, גם במודעות", "תיקון אחד בחינם בכל הזמנה"] }
   ],
-  /* Showreel. Add real work here.
-     src: MP4 path/URL (H.264, ≤ ~3MB), webm: optional, poster: WebP/AVIF image.
-     concept: true → labeled "דוגמת קונספט" (required for anything that isn't real client work).
-     Items without src render as a frame marked "בהכנה". */
+  /* Showreel (portfolio). To add a real video, copy one entry and fill in:
+       title     – short name shown under the card
+       category  – used for the filter buttons (new categories appear automatically)
+       type      – small tag under the title, e.g. "Unboxing"
+       length    – shown on the frame, e.g. "00:30"
+       src       – vertical 9:16 MP4 (H.264), ideally under ~3MB, e.g. "assets/media/serum-30s.mp4"
+       webm      – optional smaller WebM version
+       poster    – first-frame image (WebP/JPG, 9:16, ~720x1280), loaded only when the card nears the screen
+       concept   – true ONLY for samples you made yourself (shows "דוגמת קונספט"); false for real client work
+     Cards with a video get play, sound and "enlarged view" buttons; on desktop they preview on hover.
+     Entries without src stay as designed opening frames (no fake videos). */
   showreel: [
     // hook: the opening line, shown as a caption on the frame while there is no video yet
     // art: built-in product illustration shown until a real video/poster exists (serum, box, lamp, charger, shaker, jar)
