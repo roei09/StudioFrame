@@ -505,6 +505,7 @@
       const opt = [...sel.options].find((o) => o.text.startsWith(n === "1" ? "סרטון אחד" : n + " "));
       if (opt) sel.value = opt.value;
       const ls = $("#f-len"); if (ls) ls.value = String(len);
+      const lf = $("[data-lead]"); if (lf) lf.dispatchEvent(new Event("quote:refresh"));
     });
   }
   /* ---------- Lead form → WhatsApp ---------- */
@@ -512,32 +513,42 @@
   if (form) {
     const status = $("[data-status]", form);
     const msgs = {
-      name: "נא למלא שם.",
-      business: "נא למלא את שם העסק.",
-      link: "נא להדביק קישור מלא לחנות או למוצר, שמתחיל ב-https://",
-      phone: "נא למלא מספר טלפון תקין."
+      name: { empty: "נא למלא שם. גם שם פרטי מספיק." },
+      business: { empty: "נא למלא את שם העסק או החנות." },
+      link: { empty: "נא להדביק קישור לחנות או לעמוד המוצר.", bad: "הקישור לא נראה תקין. העתיקו אותו משורת הכתובת בדפדפן, למשל https://shop.co.il/product" },
+      phone: { empty: "נא למלא מספר טלפון.", bad: "נא למלא מספר טלפון תקין." }
     };
     const setErr = (input, text) => {
       const field = input.closest(".field");
+      const hintId = ($(".hint", field) || {}).id;
       let el = $(".err", field);
       if (text) {
-        if (!el) { el = document.createElement("p"); el.className = "err"; el.id = input.id + "-err"; field.append(el); }
+        if (!el) { el = document.createElement("p"); el.className = "err"; el.id = input.id + "-err"; input.after(el); }
         el.textContent = text;
         input.setAttribute("aria-invalid", "true");
-        input.setAttribute("aria-describedby", el.id);
+        input.setAttribute("aria-describedby", [el.id, hintId].filter(Boolean).join(" "));
+        field.classList.remove("is-valid");
       } else {
         if (el) el.remove();
         input.removeAttribute("aria-invalid");
-        input.removeAttribute("aria-describedby");
+        if (hintId) input.setAttribute("aria-describedby", hintId); else input.removeAttribute("aria-describedby");
+        field.classList.toggle("is-valid", !!input.value.trim());
       }
     };
-    const check = (input) => {
+    // "shop.co.il/x" → "https://shop.co.il/x" so a missing protocol isn't an error
+    const fixLink = (input) => {
       const v = input.value.trim();
-      let bad = !v;
-      if (!bad && input.name === "link") { try { const u = new URL(v); bad = !/^https?:$/.test(u.protocol); } catch { bad = true; } }
-      if (!bad && input.name === "phone") bad = v.replace(/\D/g, "").length < 9;
-      setErr(input, bad ? msgs[input.name] : "");
-      return !bad;
+      if (v && !/^[a-z][a-z\d+.-]*:/i.test(v) && /^[^\s/]+\.[^\s/]{2,}/.test(v)) input.value = "https://" + v.replace(/^\/+/, "");
+    };
+    const check = (input) => {
+      if (input.name === "link") fixLink(input);
+      const v = input.value.trim();
+      const m = msgs[input.name] || { empty: "נא למלא את השדה." };
+      let err = v ? "" : m.empty;
+      if (!err && input.name === "link") { try { const u = new URL(v); if (!/^https?:$/.test(u.protocol) || !u.hostname.includes(".")) err = m.bad; } catch { err = m.bad; } }
+      if (!err && input.name === "phone" && v.replace(/\D/g, "").length < 9) err = m.bad;
+      setErr(input, err);
+      return !err;
     };
     $$("input[required]", form).forEach((i) => i.addEventListener("blur", () => { if (i.value) check(i); }));
     $$("input[required]", form).forEach((i) => i.addEventListener("input", () => { if (i.getAttribute("aria-invalid")) check(i); }));
@@ -545,19 +556,55 @@
     const valid = () => {
       status.className = "form-status";
       const bad = $$("input[required]", form).filter((i) => !check(i));
-      if (bad.length) { bad[0].focus(); status.textContent = ""; return false; }
+      if (bad.length) {
+        bad[0].focus();
+        status.classList.add("is-error");
+        status.textContent = bad.length === 1 ? "יש שדה אחד שצריך להשלים לפני השליחה." : `יש ${bad.length} שדות שצריך להשלים לפני השליחה.`;
+        return false;
+      }
+      status.textContent = "";
       return true;
     };
+
+    // Price summary: reads the same price list as the cards (no separate numbers)
+    const qtySel = $("#f-qty", form), lenSel = $("#f-len", form);
+    const quoteEl = $("[data-quote]", form);
+    const PL = C.prices || {};
+    const curS = C.currency || "₪";
+    const nfS = new Intl.NumberFormat("he-IL");
+    const fmtS = (n) => nfS.format(Math.round(Number(n)));
+    const getQuote = () => {
+      const n = Number(qtySel && qtySel.value), l = Number(lenSel && lenSel.value);
+      const total = n && l ? Number((PL[l] || {})[n]) : 0;
+      return total > 0 ? { n, l, total, per: total / n } : null;
+    };
+    const qtyLabel = (n) => (n === 1 ? "סרטון אחד" : `${n} סרטונים`);
+    const renderQuote = () => {
+      if (!quoteEl) return;
+      const q = getQuote();
+      quoteEl.classList.toggle("is-open", !q);
+      quoteEl.innerHTML = q
+        ? `<p class="quote-total"><span>המחיר לפי המחירון</span><strong><bdi dir="ltr" data-q-total>${fmtS(q.total)}</bdi> ${curS}</strong></p>
+           <p class="quote-meta" data-q-meta><span data-q-what>${qtyLabel(q.n)} של <bdi dir="ltr">${q.l}</bdi> שניות</span>${q.n > 1 ? `<span><bdi dir="ltr" data-q-per>${fmtS(q.per)}</bdi> ${curS} לסרטון בממוצע</span>` : ""}${C.vatIncluded ? "<span>כולל מע\"מ</span>" : ""}</p>`
+        : `<p class="quote-open">בחרו כמות ואורך כדי לראות את המחיר. לא בטוחים? השאירו "עוד לא יודע/ת" ונעזור לכם לבחור.</p>`;
+    };
+    [qtySel, lenSel].forEach((s) => s && s.addEventListener("change", renderQuote));
+    renderQuote();
+    form.addEventListener("quote:refresh", renderQuote); // fired when a package button preselects the form
+
     const buildText = () => {
       const d = Object.fromEntries(new FormData(form));
+      const q = getQuote();
+      const qtyText = qtySel ? qtySel.options[qtySel.selectedIndex].text : d.qty;
       return [
         "היי, ראיתי את האתר ואשמח לסרטון למוצר שלי.",
         `שם: ${d.name}`,
         `העסק: ${d.business}`,
         `קישור: ${d.link}`,
-        `כמות: ${d.qty}`,
+        `כמות: ${qtyText}`,
         `אורך: ${d.length === "?" ? "עוד לא יודע/ת" : d.length + " שניות"}`
-      ].concat(d.ref ? [`ראיתי באתר את הסרטון: ${d.ref}`] : []).join("\n");
+      ].concat(q ? [`מחיר לפי המחירון: ${fmtS(q.total)} ${curS}${q.n > 1 ? ` (${fmtS(q.per)} ${curS} לסרטון בממוצע)` : ""}${C.vatIncluded ? ", כולל מע\"מ" : ""}`] : [])
+        .concat(d.ref ? [`ראיתי באתר את הסרטון: ${d.ref}`] : []).join("\n");
     };
 
     // Fallback for desktops without WhatsApp: copy the ready message

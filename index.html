@@ -601,14 +601,18 @@
       <p class="form-note">ממלאים 3 פרטים קצרים ובוחרים כמות ואורך, וההודעה נפתחת מוכנה בוואטסאפ. אתם רק לוחצים שליחה, ואין צורך להשאיר טלפון.</p>
       <div class="field"><label for="f-name">שם</label><input id="f-name" name="name" autocomplete="name" required></div>
       <div class="field"><label for="f-biz">שם העסק</label><input id="f-biz" name="business" autocomplete="organization" required></div>
-      <div class="field"><label for="f-link">קישור לחנות או למוצר</label><input id="f-link" name="link" type="url" inputmode="url" autocomplete="url" spellcheck="false" dir="ltr" placeholder="https://shop.co.il/product…" required></div>
+      <div class="field"><label for="f-link">קישור לחנות או למוצר</label><input id="f-link" name="link" type="url" inputmode="url" autocomplete="url" spellcheck="false" dir="ltr" placeholder="https://shop.co.il/product…" aria-describedby="f-link-hint" required><p class="hint" id="f-link-hint">מעתיקים את הכתובת משורת הדפדפן. קישור לעמוד המוצר בכל אתר מתאים.</p></div>
       <div class="field-row">
         <div class="field"><label for="f-qty">כמה סרטונים</label>
-          <select id="f-qty" name="qty"><option>סרטון אחד</option><option>3 סרטונים</option><option selected>5 סרטונים</option><option>עוד לא יודע/ת</option></select>
+          <select id="f-qty" name="qty"><option value="1">סרטון אחד</option><option value="3">3 סרטונים</option><option value="5" selected>5 סרטונים</option><option value="?">עוד לא יודע/ת</option></select>
         </div>
         <div class="field"><label for="f-len">אורך הסרטון</label>
           <select id="f-len" name="length"><option value="15" selected>15 שניות</option><option value="30">30 שניות</option><option value="60">60 שניות</option><option value="?">עוד לא יודע/ת</option></select>
         </div>
+      </div>
+      <div class="quote" data-quote aria-live="polite">
+        <p class="quote-total"><span>המחיר לפי המחירון</span><strong><bdi dir="ltr" data-q-total>749</bdi> ₪</strong></p>
+        <p class="quote-meta" data-q-meta><span data-q-what>5 סרטונים של <bdi dir="ltr">15</bdi> שניות</span><span><bdi dir="ltr" data-q-per>150</bdi> ₪ לסרטון בממוצע</span><span>כולל מע"מ</span></p>
       </div>
 
       <button class="btn btn-primary btn-block" type="submit"><svg aria-hidden="true"><use href="#i-wa"/></svg>לשליחה בוואטסאפ</button>
