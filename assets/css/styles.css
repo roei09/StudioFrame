@@ -1448,6 +1448,7 @@ html.a11y-contrast .theme-light .btn-primary,html.a11y-contrast .btn-primary{bac
 .quote-meta span:first-child+span::before{content:none}
 .quote-save{justify-self:start;margin-top:4px;padding:3px 10px;border-radius:999px;background:#E3F5EA;color:#1D5E38;font-size:var(--step--1);font-weight:600}
 html.a11y-contrast .quote-save{background:#fff !important;border:1px solid #000}
+.copy-fallback{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--light-field);background:#fff;color:var(--light-ink);font:inherit;font-size:var(--step--1);line-height:1.6;resize:vertical}
 .quote-open{color:var(--light-muted);font-size:var(--step--1)}
 .field .hint{color:var(--light-muted);font-size:.8125rem;line-height:1.5}
 .field .err{display:flex;gap:6px;align-items:flex-start;font-weight:600;line-height:1.5}

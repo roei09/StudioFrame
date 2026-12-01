@@ -635,6 +635,7 @@
           await Promise.race([navigator.clipboard.writeText(text), new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 1500))]);
         } catch { legacyCopy(); }
         status.classList.add("is-ok");
+        const oldBox = $(".copy-fallback", form); if (oldBox) oldBox.remove();
         const mail = C.contact && C.contact.email;
         status.innerHTML = mail
           ? `ההודעה הועתקה. אפשר להדביק אותה בכל אפליקציה, או <a href="mailto:${esc(mail)}?subject=${encodeURIComponent("סרטון למוצר")}&body=${encodeURIComponent(text)}">לשלוח במייל</a>.`
@@ -642,8 +643,12 @@
         copyBtn.textContent = "הועתק ✓";
         setTimeout(() => (copyBtn.textContent = "אין לכם וואטסאפ במחשב? העתקת ההודעה"), 2500);
       } catch {
+        // Browser blocked copying: show the ready message in a box that is already selected, so Ctrl+C / long-press works
         status.classList.add("is-error");
-        status.textContent = "לא הצלחנו להעתיק אוטומטית. סמנו את הפרטים והעתיקו ידנית.";
+        status.textContent = "הדפדפן לא אישר העתקה אוטומטית. ההודעה מוכנה בתיבה למטה ומסומנת: העתיקו אותה ידנית (Ctrl+C או לחיצה ארוכה).";
+        let box = $(".copy-fallback", form);
+        if (!box) { box = document.createElement("textarea"); box.className = "copy-fallback"; box.readOnly = true; box.rows = 7; box.setAttribute("aria-label", "ההודעה המוכנה להעתקה"); status.after(box); }
+        box.value = text; box.focus(); box.select();
       }
     });
 
