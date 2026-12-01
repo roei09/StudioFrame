@@ -59,8 +59,8 @@
     [["instagram", "Instagram"], ["tiktok", "TikTok"], ["facebook", "Facebook"]].forEach(([k, label]) => {
       if (soc[k]) items.push(`<li><a href="${esc(soc[k])}" target="_blank" rel="noopener">${label}</a></li>`);
     });
-    if (!items.length) items.push(`<li><a href="#lead">השאירו פרטים בטופס</a></li>`, `<li><a href="#faq">שאלות נפוצות</a></li>`);
-    contactList.innerHTML = items.join("");
+    // Nothing connected yet → keep the form link already in the HTML (FAQ lives in the nav column)
+    if (items.length) contactList.innerHTML = items.join("");
   }
 
   /* Latin product/brand terms shouldn't be machine-translated */
