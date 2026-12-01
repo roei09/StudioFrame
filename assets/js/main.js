@@ -132,7 +132,8 @@
              ${Array.isArray(c.hook) && c.hook.length ? `<span class="caption">${c.hook.map((l) => `<span>${esc(l)}</span>`).join("")}</span>` : ""}
              ${c.length ? `<span class="tc">${esc(c.length)}</span>` : ""}
            </div>`;
-      const badge = c.concept ? `<span class="badge">דוגמת קונספט</span>` : "";
+      const badge = c.concept ? `<span class="badge">דוגמת קונספט</span>`
+        : hasVideo ? `<span class="badge badge-real">עבודה ללקוח</span>` : "";
       return `<li class="clip" data-cat="${esc(c.category)}">
         <div class="clip-frame">${media}${badge}</div>
         <div class="clip-meta"><h3>${esc(c.title)}</h3><p><bdi>${esc(c.category)}</bdi></p><span class="type">${esc(c.type)}</span>${hasVideo ? "" : `<span class="soon">פריים פתיחה והוק</span>`}</div>
@@ -227,6 +228,7 @@
             <div class="lb-meta"><p class="lb-title"></p><p class="lb-cat"></p></div>
             <button class="icon-btn lb-next" type="button" aria-label="לסרטון הבא">${icon("i-chev-next")}</button>
           </div>
+          <a class="btn btn-primary lb-cta" href="#lead">אני רוצה סרטון כזה למוצר שלי</a>
         </div>`;
       document.body.append(dlg);
       const lv = $(".lb-video", dlg);
@@ -252,6 +254,44 @@
         if (e.key === "ArrowLeft") show(cur + 1);
         if (e.key === "ArrowRight") show(cur - 1);
       });
+      // Phone: swipe sideways on the video to move between clips (RTL: swipe right = next, like the reel)
+      let tx = 0, ty = 0;
+      const stage = $(".lb-stage", dlg);
+      stage.addEventListener("touchstart", (e) => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+      stage.addEventListener("touchend", (e) => {
+        if (videoClips.length < 2) return;
+        const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+        if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) show(cur + (dx > 0 ? 1 : -1));
+      }, { passive: true });
+
+      // From the portfolio straight to ordering: WhatsApp when connected, otherwise the form with the clip noted
+      const lbCta = $(".lb-cta", dlg);
+      lbCta.addEventListener("click", (e) => {
+        const c = videoClips[cur];
+        if (waNumber) {
+          lbCta.href = waUrl(`היי, ראיתי באתר את הסרטון "${c.title}" ואשמח לסרטון כזה למוצר שלי.`);
+          lbCta.target = "_blank"; lbCta.rel = "noopener";
+          return;
+        }
+        e.preventDefault();
+        const form = $("#lead form") || $("form[data-lead]") || $("form");
+        if (form) {
+          let ref = form.querySelector('input[name="ref"]');
+          if (!ref) { ref = document.createElement("input"); ref.type = "hidden"; ref.name = "ref"; form.append(ref); }
+          ref.value = c.title;
+        }
+        opener = null; dlg.close();
+        const target = $("#lead") || $("#contact");
+        if (target) target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+        const first = form && form.querySelector("input[required]");
+        if (first) {
+          let done = false;
+          const focusFirst = () => { if (!done) { done = true; first.focus({ preventScroll: true }); } };
+          if (reduceMotion) focusFirst();
+          else { addEventListener("scrollend", focusFirst, { once: true }); setTimeout(focusFirst, 1500); }
+        }
+      });
+
       track.addEventListener("click", (e) => {
         const ex = e.target.closest("[data-expand]"); if (!ex) return;
         const v = $("video", ex.closest(".clip-frame"));
@@ -484,7 +524,7 @@
         `קישור: ${d.link}`,
         `כמות: ${d.qty}`,
         `אורך: ${d.length === "?" ? "עוד לא יודע/ת" : d.length + " שניות"}`
-      ].join("\n");
+      ].concat(d.ref ? [`ראיתי באתר את הסרטון: ${d.ref}`] : []).join("\n");
     };
 
     // Fallback for desktops without WhatsApp: copy the ready message
