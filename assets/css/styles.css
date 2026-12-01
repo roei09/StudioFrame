@@ -1330,12 +1330,18 @@ html.a11y-contrast .plan-pill{background:#fff !important;color:#000 !important;b
 .lb-cat{font-size:var(--step--1);color:rgb(255 255 255 / .7)}
 .lightbox .icon-btn{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;border:1px solid rgb(255 255 255 / .25);background:rgb(255 255 255 / .1);color:#fff;cursor:pointer}
 .lightbox .icon-btn svg{width:22px;height:22px}
-.lb-close{position:absolute;top:12px;inset-inline-end:12px}
+.lb-close{position:absolute;z-index:2;top:max(14px,env(safe-area-inset-top));inset-inline-end:14px}
+/* Close: big, high-contrast and easy to hit on a phone */
+.lightbox .lb-close{width:60px;height:60px;background:#fff;color:#17132A;border:0;box-shadow:0 8px 24px rgb(0 0 0 / .45)}
+.lightbox .lb-close svg{width:30px;height:30px}
+@media (hover:hover) and (pointer:fine){.lightbox .lb-close:hover{background:#EDE6FF}}
+.lightbox .lb-close:active{transform:scale(.97)}
+.lb-inner{padding-top:84px}
 /* Order straight from the enlarged player */
 .lb-inner{grid-template-rows:1fr auto auto}
-.lb-stage{max-height:calc(100svh - 216px);touch-action:pan-y}
+.lb-stage{max-height:calc(100svh - 246px);touch-action:pan-y}
 .lb-cta{min-height:48px;width:min(420px,100%)}
-@media (max-width:760px){.lb-inner{padding:52px 12px 16px;gap:10px}.lb-bar{gap:10px}}
+@media (max-width:760px){.lb-inner{padding:84px 12px 16px;gap:10px}.lb-bar{gap:10px}}
 .lightbox :focus-visible{outline:2px solid #fff;outline-offset:3px}
 @media (prefers-reduced-motion:no-preference){
   .lightbox[open] .lb-inner{animation:lb-in 260ms var(--ease-out)}

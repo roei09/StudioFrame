@@ -289,7 +289,9 @@
       $(".lb-close", dlg).addEventListener("click", () => dlg.close());
       $(".lb-next", dlg).addEventListener("click", () => show(cur + 1));
       $(".lb-prev", dlg).addEventListener("click", () => show(cur - 1));
-      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); }); // click on the backdrop
+      // A tap on any empty area (backdrop, the space around the video, the gaps in the bottom bar) closes the player
+      const lbInner = $(".lb-inner", dlg), lbBar = $(".lb-bar", dlg);
+      dlg.addEventListener("click", (e) => { if (e.target === dlg || e.target === lbInner || e.target === lbBar) dlg.close(); });
       dlg.addEventListener("keydown", (e) => {
         if (e.target === lv) return; // let the native player keep its own arrow keys
         if (e.key === "ArrowLeft") show(cur + 1);
