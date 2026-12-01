@@ -212,7 +212,9 @@
     // Skipped under reduced motion, the site's "stop animations" setting, and Save-Data.
     const still = () => reduceMotion || document.documentElement.classList.contains("a11y-still");
     const saveData = !!(navigator.connection && navigator.connection.saveData);
-    if (!saveData && "IntersectionObserver" in window) {
+    // With a mouse, hover is the one preview mechanism (two competing ones made videos start/stop = flicker).
+    const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
+    if (!finePointer && !saveData && "IntersectionObserver" in window) {
       const seen = new Map();
       const autoIO = new IntersectionObserver((ents) => {
         ents.forEach((en) => seen.set(en.target, en.intersectionRatio));
@@ -227,12 +229,29 @@
       $$("video", track).forEach((v) => autoIO.observe(v));
     }
 
-    // Desktop hover preview (muted), never under reduced motion
-    if (!reduceMotion && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    // Desktop hover preview (muted). A short intent delay so sweeping the mouse across the grid doesn't
+    // start and stop every clip; the clip starts buffering on enter so it's ready when the delay ends.
+    if (finePointer && !reduceMotion) {
       $$(".clip-frame", track).forEach((f) => {
         const v = $("video", f); if (!v) return;
-        f.addEventListener("pointerenter", () => { if (v.paused && v.muted) { v.dataset.preview = "1"; v.play().catch(() => {}); } });
-        f.addEventListener("pointerleave", () => { if (v.dataset.preview) { v.pause(); delete v.dataset.preview; } });
+        let timer = 0;
+        f.addEventListener("pointerenter", () => {
+          if (still() || !v.paused || !v.muted) return;
+          if (v.preload === "none") v.preload = "auto";
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            if (!v.paused) return;
+            // Never interrupt a clip the visitor started; only one preview at a time
+            if ($$("video", track).some((o) => o !== v && !o.paused && !o.dataset.preview)) return;
+            $$("video[data-preview]", track).forEach((o) => { if (o !== v) { o.pause(); delete o.dataset.preview; } });
+            v.dataset.preview = "1";
+            v.play().catch(() => { delete v.dataset.preview; });
+          }, 180);
+        });
+        f.addEventListener("pointerleave", () => {
+          clearTimeout(timer);
+          if (v.dataset.preview) { v.pause(); delete v.dataset.preview; }
+        });
       });
     }
 

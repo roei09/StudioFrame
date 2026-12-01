@@ -1435,6 +1435,8 @@ html.a11y-contrast .theme-light .btn-primary,html.a11y-contrast .btn-primary{bac
 
 .btn[hidden]{display:none}
 .clip-frame:has(video){cursor:zoom-in}
+/* Don't move a frame that holds a playing video: the hover lift made the video layer jitter */
+.clip:hover .clip-frame:has(video){transform:none}
 /* Hero mockup: the voice chip sits on the far side of the main frame so it never covers the @handle */
 @media (min-width:861px){.cf-voice{inset-inline-start:auto;inset-inline-end:0;bottom:2%}}
 
