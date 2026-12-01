@@ -83,7 +83,7 @@ window.SITE_CONFIG = {
   /* Showreel (portfolio). To add a real video, copy one entry and fill in:
        title     – short name shown under the card
        category  – used for the filter buttons (new categories appear automatically)
-       type      – small tag under the title, e.g. "Unboxing"
+       type      – small tag under the title, e.g. "תגובה ראשונה" (never the same word as the category)
        length    – shown on the frame, e.g. "00:30"
        src       – vertical 9:16 MP4 (H.264), ideally under ~3MB, e.g. "assets/media/serum-30s.mp4"
        webm      – optional smaller WebM version
@@ -94,13 +94,13 @@ window.SITE_CONFIG = {
   showreel: [
     // hook: the opening line, shown as a caption on the frame while there is no video yet
     // art: built-in product illustration shown until a real video/poster exists (serum, box, lamp, charger, shaker, jar)
-    { title: "שואב שחורים לפנים: לפני ואחרי", category: "Beauty & Skincare", type: "לפני ואחרי", length: "00:21", src: "assets/media/work-01.mp4", poster: "assets/media/work-01.webp", concept: false },
-    { title: "מכשיר לניקוי נקבוביות: הדגמה", category: "Beauty & Skincare", type: "הדגמת מוצר", length: "00:15", src: "assets/media/work-02.mp4", poster: "assets/media/work-02.webp", concept: false },
-{ title: "שגרת בוקר עם סרום פנים", category: "Beauty & Skincare",    type: "הדגמת מוצר", length: "00:30", art: "serum", hook: ["שלושה שבועות", "עם הסרום הזה"], src: "", webm: "", poster: "", concept: true },
-    { title: "פתיחת קופסה ראשונה",     category: "Unboxing",              type: "Unboxing",    length: "00:15", art: "box", hook: ["לא ציפיתי", "למה שיש בפנים"], src: "", webm: "", poster: "", concept: true },
-    { title: "מנורת לילה לחדר השינה",  category: "Home & Lifestyle",      type: "Lifestyle",   length: "00:30", art: "lamp", hook: ["החדר שלי", "בעשר בלילה"], src: "", webm: "", poster: "", concept: true },
-    { title: "מטען אלחוטי לרכב",        category: "Gadgets",               type: "פתרון לבעיה", length: "00:15", art: "charger", hook: ["נמאס מכבלים", "על הדשבורד?"], src: "", webm: "", poster: "", concept: true },
-    { title: "בקבוק שייקר לאימון",      category: "Health & Fitness",      type: "הוק מהיר",    length: "00:15", art: "shaker", hook: ["בלי גושים", "גם אחרי שעה"], src: "", webm: "", poster: "", concept: true },
-    { title: "איך משתמשים ב-3 צעדים",   category: "Product Demonstration", type: "מדריך שימוש", length: "01:00", art: "jar", hook: ["שלושה צעדים", "וזה מוכן"], src: "", webm: "", poster: "", concept: true }
+    { title: "שואב שחורים לפנים: לפני ואחרי", category: "טיפוח וביוטי", type: "לפני ואחרי", length: "00:21", src: "assets/media/work-01.mp4", poster: "assets/media/work-01.webp", concept: false },
+    { title: "מכשיר לניקוי נקבוביות: הדגמה", category: "טיפוח וביוטי", type: "הדגמת מוצר", length: "00:15", src: "assets/media/work-02.mp4", poster: "assets/media/work-02.webp", concept: false },
+    { title: "שגרת בוקר עם סרום פנים", category: "טיפוח וביוטי",      type: "שגרת שימוש",  length: "00:30", art: "serum", hook: ["שלושה שבועות", "עם הסרום הזה"], src: "", webm: "", poster: "", concept: true },
+    { title: "פתיחת קופסה ראשונה",     category: "פתיחת קופסה",       type: "תגובה ראשונה", length: "00:15", art: "box", hook: ["לא ציפיתי", "למה שיש בפנים"], src: "", webm: "", poster: "", concept: true },
+    { title: "מנורת לילה לחדר השינה",  category: "בית ולייף סטייל",   type: "שגרת ערב",    length: "00:30", art: "lamp", hook: ["החדר שלי", "בעשר בלילה"], src: "", webm: "", poster: "", concept: true },
+    { title: "מטען אלחוטי לרכב",        category: "גאדג'טים",          type: "פתרון לבעיה", length: "00:15", art: "charger", hook: ["נמאס מכבלים", "על הדשבורד?"], src: "", webm: "", poster: "", concept: true },
+    { title: "בקבוק שייקר לאימון",      category: "כושר ובריאות",      type: "הוק מהיר",    length: "00:15", art: "shaker", hook: ["בלי גושים", "גם אחרי שעה"], src: "", webm: "", poster: "", concept: true },
+    { title: "איך משתמשים ב-3 צעדים",   category: "הדגמת מוצר",        type: "מדריך שימוש", length: "01:00", art: "jar", hook: ["שלושה צעדים", "וזה מוכן"], src: "", webm: "", poster: "", concept: true }
   ]
 };

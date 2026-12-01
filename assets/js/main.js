@@ -36,6 +36,7 @@
   /* ---------- WhatsApp links (fall back to the form when no number) ---------- */
   $$("[data-wa]").forEach((a) => {
     if (!waNumber) return; // keeps href="#lead"
+    if (a.classList.contains("wa-link")) a.hidden = false; // only shown once a real number exists
     a.href = waUrl(a.dataset.waText || "");
     a.target = "_blank";
     a.rel = "noopener";
@@ -180,10 +181,12 @@
       const mute = e.target.closest("[data-mute]");
       if (play) {
         const v = $("video", play.closest(".clip-frame"));
+        delete v.dataset.preview; // from here on it's the visitor's playback
         if (v.paused) { pauseAll(v); v.play().catch(() => {}); } else v.pause();
       }
       if (mute) {
         const v = $("video", mute.closest(".clip-frame"));
+        delete v.dataset.preview;
         v.muted = !v.muted;
         mute.setAttribute("aria-pressed", String(!v.muted));
         mute.setAttribute("aria-label", v.muted ? "הפעלת סאונד" : "השתקה");
@@ -204,6 +207,25 @@
       }), { rootMargin: "300px" });
       lazyPosters.forEach((v) => pio.observe(v));
     } else lazyPosters.forEach((v) => (v.poster = v.dataset.poster));
+
+    // Let the work speak: the real clip most in view plays muted on its own (one at a time).
+    // Skipped under reduced motion, the site's "stop animations" setting, and Save-Data.
+    const still = () => reduceMotion || document.documentElement.classList.contains("a11y-still");
+    const saveData = !!(navigator.connection && navigator.connection.saveData);
+    if (!saveData && "IntersectionObserver" in window) {
+      const seen = new Map();
+      const autoIO = new IntersectionObserver((ents) => {
+        ents.forEach((en) => seen.set(en.target, en.intersectionRatio));
+        if (still()) return;
+        const userPlaying = $$("video", track).some((v) => !v.paused && !v.dataset.preview);
+        if (userPlaying) return;
+        const clipVisible = (v) => !v.closest(".clip").hidden;
+        const best = [...seen].filter(([v, r]) => r >= 0.6 && clipVisible(v)).sort((a, b) => b[1] - a[1])[0];
+        $$("video[data-preview]", track).forEach((v) => { if (!best || v !== best[0]) { v.pause(); delete v.dataset.preview; } });
+        if (best && best[0].paused) { const v = best[0]; v.muted = true; v.dataset.preview = "1"; v.play().catch(() => { delete v.dataset.preview; }); }
+      }, { threshold: [0, 0.6, 0.9] });
+      $$("video", track).forEach((v) => autoIO.observe(v));
+    }
 
     // Desktop hover preview (muted), never under reduced motion
     if (!reduceMotion && matchMedia("(hover: hover) and (pointer: fine)").matches) {
@@ -418,7 +440,7 @@
           ? [`${n} סרטונים באורך <bdi dir="ltr">${len}</bdi> שניות`, `${n} תסריטים והוקים מקוריים`, `${n} זוויות שונות לבדיקה במודעות`, "קריינות וכתוביות בעברית"]
           : [`סרטון אחד באורך <bdi dir="ltr">${len}</bdi> שניות`, "תסריט והוק מקוריים", "קריינות וכתוביות בעברית"])
           .map((f) => `<li>${icon("i-check")}<span>${f}</span></li>`).join("") +
-          `<li class="feat-gift">${gift}<span>תיקון אחד במתנה <small>(שווי עד <bdi dir="ltr">${fmt(single)}</bdi> ${cur})</small></span></li>`;
+          `<li class="feat-gift">${gift}<span>תיקון אחד במתנה${rev.paidPrice ? ` <small>(שווי <bdi dir="ltr">${fmt(rev.paidPrice)}</bdi> ${cur})</small>` : ""}</span></li>`;
         return `<article class="plan${p.featured ? " featured" : ""}" data-n="${n}">
           ${p.featured ? `<span class="plan-flag">★ הכי משתלם</span>` : ""}
           <div class="plan-top"><h3 class="plan-name">${esc(p.name)}</h3><p class="plan-sub">${esc(p.note || "")}</p></div>
@@ -434,7 +456,7 @@
           </div>
         </article>`;
       }).join("");
-      if (revSlot && rev.paidPrice) revSlot.innerHTML = `<p><strong>תיקון אחד בחינם בכל הזמנה, עלינו</strong>: בסרטון בודד או בסרטון אחד לבחירתכם מתוך החבילה, בשווי של עד <bdi dir="ltr">${fmt(single)}</bdi> ${cur}. כל תיקון נוסף: <bdi dir="ltr">${fmt(rev.paidPrice)}</bdi> ${cur} (עד 4 תיקונים לסרטון). שינוי קונספט, דמות או תסריט שכבר אושר הוא הפקה חדשה.</p>`;
+      if (revSlot && rev.paidPrice) revSlot.innerHTML = `<p><strong>תיקון אחד בחינם בכל הזמנה, עלינו</strong>: בסרטון בודד או בסרטון אחד לבחירתכם מתוך החבילה (שווי <bdi dir="ltr">${fmt(rev.paidPrice)}</bdi> ${cur}). כל תיקון נוסף: <bdi dir="ltr">${fmt(rev.paidPrice)}</bdi> ${cur} (עד 4 תיקונים לסרטון). שינוי קונספט, דמות או תסריט שכבר אושר הוא הפקה חדשה.</p>`;
       sw.querySelectorAll("[data-len]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.len) === len)));
     };    sw.addEventListener("click", (e) => { const b = e.target.closest("[data-len]"); if (!b) return; len = Number(b.dataset.len); render(); syncHint(); });
 
