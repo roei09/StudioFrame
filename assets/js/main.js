@@ -422,6 +422,8 @@
     const render = () => {
       const tbl = P[len] || {};
       const single = Number(tbl[1]) || 0;
+      // Free revision value = share of this length's single-video price (rounded to whole shekels)
+      const freeValue = single && Number(rev.freeValueShare) > 0 ? Math.round(single * Number(rev.freeValueShare)) : 0;
       rates.innerHTML = (C.packages || []).map((p) => {
         const n = Number(p.videos) || 1;
         const price = Number(tbl[n]);
@@ -440,7 +442,7 @@
           ? [`${n} סרטונים באורך <bdi dir="ltr">${len}</bdi> שניות`, `${n} תסריטים והוקים מקוריים`, `${n} זוויות שונות לבדיקה במודעות`, "קריינות וכתוביות בעברית"]
           : [`סרטון אחד באורך <bdi dir="ltr">${len}</bdi> שניות`, "תסריט והוק מקוריים", "קריינות וכתוביות בעברית"])
           .map((f) => `<li>${icon("i-check")}<span>${f}</span></li>`).join("") +
-          `<li class="feat-gift">${gift}<span>תיקון אחד במתנה${rev.paidPrice ? ` <small>(שווי <bdi dir="ltr">${fmt(rev.paidPrice)}</bdi> ${cur})</small>` : ""}</span></li>`;
+          `<li class="feat-gift">${gift}<span>תיקון אחד במתנה${freeValue ? ` <small>(שווי <bdi dir="ltr">${fmt(freeValue)}</bdi> ${cur})</small>` : ""}</span></li>`;
         return `<article class="plan${p.featured ? " featured" : ""}" data-n="${n}">
           ${p.featured ? `<span class="plan-flag">★ הכי משתלם</span>` : ""}
           <div class="plan-top"><h3 class="plan-name">${esc(p.name)}</h3><p class="plan-sub">${esc(p.note || "")}</p></div>
@@ -456,8 +458,9 @@
           </div>
         </article>`;
       }).join("");
-      if (revSlot && rev.paidPrice) revSlot.innerHTML = `<p><strong>תיקון אחד בחינם בכל הזמנה, עלינו</strong>: בסרטון בודד או בסרטון אחד לבחירתכם מתוך החבילה (שווי <bdi dir="ltr">${fmt(rev.paidPrice)}</bdi> ${cur}). כל תיקון נוסף: <bdi dir="ltr">${fmt(rev.paidPrice)}</bdi> ${cur} (עד 4 תיקונים לסרטון). שינוי קונספט, דמות או תסריט שכבר אושר הוא הפקה חדשה.</p>`;
+      if (revSlot && rev.paidPrice) revSlot.innerHTML = `<p><strong>תיקון אחד בחינם בכל הזמנה, עלינו</strong>: בסרטון בודד או בסרטון אחד לבחירתכם מתוך החבילה${freeValue ? ` (שווי <bdi dir="ltr">${fmt(freeValue)}</bdi> ${cur})` : ""}. כל תיקון נוסף: <bdi dir="ltr">${fmt(rev.paidPrice)}</bdi> ${cur} (עד 4 תיקונים לסרטון). שינוי קונספט, דמות או תסריט שכבר אושר הוא הפקה חדשה.</p>`;
       sw.querySelectorAll("[data-len]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.len) === len)));
+      $$("[data-len-now]").forEach((el) => (el.textContent = String(len)));
     };    sw.addEventListener("click", (e) => { const b = e.target.closest("[data-len]"); if (!b) return; len = Number(b.dataset.len); render(); syncHint(); });
 
     // Phone: packages swipe sideways; dots show which one is in view
@@ -480,11 +483,19 @@
     // Prices per length in the "which length" section and the comparison table
     $$("[data-len-price]").forEach((el) => { const v = Number((P[el.dataset.lenPrice] || {})[1]); if (v) el.innerHTML = `סרטון בודד: ${money(v)}`; });
     const ourCell = $("[data-our-price]");
-    const perVideo = lengths.flatMap((l) => Object.entries(P[l]).map(([n, v]) => Number(v) / Number(n))).filter((v) => v > 0);
-    const singles = lengths.map((l) => Number(P[l][1])).filter((v) => v > 0);
-    if (perVideo.length) $$("[data-our-from]").forEach((el) => (el.textContent = fmt(Math.min(...perVideo))));
-    if (ourCell && perVideo.length && singles.length) ourCell.innerHTML =
-      `<span class="our-price">סרטון בודד מ-${money(Math.min(...singles))}</span><span class="our-price">בחבילה מ-${money(Math.min(...perVideo))} לסרטון</span><a class="our-price-link" href="#pricing">לכל המחירים</a>`;
+    // Lowest per-video price and where it comes from (package size + length), so "from 150" is never ambiguous
+    const offers = lengths.flatMap((l) => Object.entries(P[l]).map(([n, v]) => ({ l, n: Number(n), per: Number(v) / Number(n) }))).filter((o) => o.per > 0);
+    const best = offers.slice().sort((a, b) => a.per - b.per)[0];
+    const singleOffers = offers.filter((o) => o.n === 1).sort((a, b) => a.per - b.per);
+    const minSingle = singleOffers[0];
+    if (best) {
+      $$("[data-our-from]").forEach((el) => (el.textContent = fmt(best.per)));
+      $$("[data-our-pack]").forEach((el) => (el.textContent = String(best.n)));
+      $$("[data-our-pack-len]").forEach((el) => (el.textContent = String(best.l)));
+    }
+    if (minSingle) $$("[data-our-single]").forEach((el) => (el.textContent = fmt(minSingle.per)));
+    if (ourCell && best && minSingle) ourCell.innerHTML =
+      `<span class="our-price">סרטון בודד (<bdi dir="ltr">${minSingle.l}</bdi> שניות): ${money(minSingle.per)}</span><span class="our-price">בחבילת ${best.n} (<bdi dir="ltr">${best.l}</bdi> שניות): ${money(best.per)} לסרטון</span><a class="our-price-link" href="#pricing">סרטונים ארוכים יותר: לכל המחירים</a>`;
 
     // Without WhatsApp: preselect the package in the form
     rates.addEventListener("click", (e) => {

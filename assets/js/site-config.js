@@ -54,7 +54,8 @@ window.SITE_CONFIG = {
     30: { 1: 299, 3: 749,  5: 1149 },
     60: { 1: 499, 3: 1290, 5: 2090 }
   },
-  revisions: { free: 1, paidPrice: 99, maxPerVideo: 4 }, // ONE free revision per order; any other revision 99 ₪; max 4 per video
+  revisions: { free: 1, paidPrice: 99, maxPerVideo: 4, freeValueShare: 0.8 }, // ONE free revision per order; any other revision 99 ₪; max 4 per video.
+  // freeValueShare: the free revision is shown as worth this share of the single-video price of the selected length (0.8 = 80%).
   packages: [
     { id: "single", name: "סרטון בודד",       videos: 1, featured: false, note: "כדי לנסות ולראות איך זה נראה",
       gets: ["תסריט מקורי אחד", "הוק וזווית אחת שנבנו למוצר"] },
