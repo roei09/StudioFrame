@@ -8,7 +8,7 @@
 window.SITE_CONFIG = {
   brand: {
     name: "TAKE1",       // Empty = no name shown anywhere.
-    logo: "assets/brand/take1-logo-sm.png", // path to SVG/PNG. Empty = neutral slot.
+    logo: "assets/brand/take1-logo-sm.webp", // path to SVG/PNG. Empty = neutral slot.
     logoWidth: 324,      // intrinsic size of the logo file (prevents layout shift)
     logoHeight: 160,
     logoAlt: "TAKE1 – AI UGC Production"

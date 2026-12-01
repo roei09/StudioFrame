@@ -25,7 +25,8 @@
 <link rel="preload" href="assets/fonts/karantina-700-hebrew.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/ibmplexsanshebrew-400-hebrew.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/styles.css">
-<script src="assets/js/a11y.js"></script>
+<script>try{var s=JSON.parse(localStorage.getItem("a11y-settings")||"{}")||{},d=document.documentElement,z=[1,1.15,1.3,1.5][s.size||0];if(z>1)d.style.fontSize=z*100+"%";["contrast","links","font","spacing","still","cursor"].forEach(function(k){if(s[k])d.classList.add("a11y-"+k)})}catch(e){}</script>
+<script src="assets/js/a11y.js" defer></script>
 <script>document.documentElement.classList.add("js")</script>
 <script src="assets/js/site-config.js" defer></script>
 <script src="assets/js/main.js" defer></script>
@@ -238,7 +239,7 @@
     <div class="ruler" role="list">
       <div class="ruler-scale" aria-hidden="true"><span>0s</span><span>15s</span><span>30s</span><span>45s</span><span>60s</span></div>
 
-      <article class="format" role="listitem" style="--len:.25">
+      <div class="format" role="listitem" style="--len:.25">
         <div class="format-bar" aria-hidden="true"><span></span></div>
         <div class="format-body">
           <header><span class="dur"><bdi dir="ltr">15</bdi> שניות</span><span class="len-price" data-len-price="15"></span><h3 class="display h3">לעצור את הגלילה</h3></header>
@@ -246,9 +247,9 @@
           <ul class="uses"><li>מודעות ממומנות</li><li>בדיקת הוקים</li><li>הדגמה מהירה</li></ul>
         </div>
         <div class="format-visual pace-fast" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      </article>
+      </div>
 
-      <article class="format" role="listitem" style="--len:.5">
+      <div class="format" role="listitem" style="--len:.5">
         <div class="format-bar" aria-hidden="true"><span></span></div>
         <div class="format-body">
           <header><span class="dur"><bdi dir="ltr">30</bdi> שניות</span><span class="len-price" data-len-price="30"></span><h3 class="display h3">להראות את המוצר</h3></header>
@@ -256,9 +257,9 @@
           <ul class="uses"><li>פתיחת קופסה</li><li>הדגמת שימוש</li><li>יתרונות המוצר</li></ul>
         </div>
         <div class="format-visual pace-mid" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-      </article>
+      </div>
 
-      <article class="format" role="listitem" style="--len:1">
+      <div class="format" role="listitem" style="--len:1">
         <div class="format-bar" aria-hidden="true"><span></span></div>
         <div class="format-body">
           <header><span class="dur"><bdi dir="ltr">60</bdi> שניות</span><span class="len-price" data-len-price="60"></span><h3 class="display h3">לספר סיפור</h3></header>
@@ -266,7 +267,7 @@
           <ul class="uses"><li>שגרת יום</li><li>מדריך שימוש</li><li>מענה להתלבטויות</li></ul>
         </div>
         <div class="format-visual pace-slow" aria-hidden="true"><i></i><i></i></div>
-      </article>
+      </div>
     </div>
   </div>
 </section>
