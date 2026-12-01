@@ -361,31 +361,36 @@
     }
   }
 
-  /* ---------- Hero footage (optional) ---------- */
-  const heroCfg = C.hero || {};
-  const heroFrame = $(".f-main");
-  if (heroFrame && heroCfg.video) {
-    const v = document.createElement("video");
-    v.className = "hero-video";
-    v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = !reduceMotion;
-    v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
-    v.preload = "metadata";
-    if (heroCfg.poster) v.poster = heroCfg.poster;
-    v.innerHTML = (heroCfg.webm ? `<source src="${esc(heroCfg.webm)}" type="video/webm">` : "") + `<source src="${esc(heroCfg.video)}" type="video/mp4">`;
-    heroFrame.prepend(v);
-    heroFrame.classList.add("has-video");
-    // Looping motion > 5s needs a pause control (WCAG 2.2.2)
-    const stage = heroFrame.closest(".stage");
+  /* ---------- Hero footage: the three frames hold short, silent clips of real work (in index.html) ---------- */
+  // Posters show first; the clips start only after the page has loaded, never under reduced motion,
+  // the site's "stop animations" setting or Save-Data, and pause while the hero is off screen.
+  const heroVids = $$(".stage .hero-video");
+  const heroMain = $(".f-main");
+  if (heroVids.length && heroMain) {
+    const stage = heroMain.closest(".stage");
+    const stillHero = () => reduceMotion || document.documentElement.classList.contains("a11y-still") || !!(navigator.connection && navigator.connection.saveData);
+    let userPaused = stillHero(), inView = true, loaded = document.readyState === "complete";
+    const playAll = () => heroVids.forEach((v) => { if (v.preload === "none") v.preload = "auto"; v.play().catch(() => {}); });
+    const pauseAllHero = () => heroVids.forEach((v) => v.pause());
+    const sync = () => { if (loaded && inView && !userPaused) playAll(); else pauseAllHero(); };
+
+    // Looping motion > 5s needs a pause control (WCAG 2.2.2): one button for all three clips
     if (stage) stage.removeAttribute("aria-hidden");
-    $$(".frame", stage).forEach((f) => { if (f !== heroFrame) f.setAttribute("aria-hidden", "true"); });
-    $$(".tc,.rec", heroFrame).forEach((el) => el.setAttribute("aria-hidden", "true"));
-    v.setAttribute("aria-hidden", "true");
+    // Everything in the stage is decorative except the pause button (which sits in the main frame)
+    $$(".frame", stage).forEach((f) => { if (f !== heroMain) f.setAttribute("aria-hidden", "true"); });
+    [...heroMain.children].forEach((el) => el.setAttribute("aria-hidden", "true"));
+    $$(".chip-float", stage).forEach((c) => c.setAttribute("aria-hidden", "true"));
     const pb = document.createElement("button");
     pb.type = "button"; pb.className = "icon-btn hero-pause";
-    const syncHero = () => { pb.innerHTML = icon(v.paused ? "i-play" : "i-pause"); pb.setAttribute("aria-label", v.paused ? "הפעלת סרטון הפתיחה" : "עצירת סרטון הפתיחה"); };
-    pb.addEventListener("click", () => (v.paused ? v.play().catch(() => {}) : v.pause()));
-    v.addEventListener("play", syncHero); v.addEventListener("pause", syncHero);
-    heroFrame.append(pb); syncHero();
+    const syncBtnHero = () => { pb.innerHTML = icon(userPaused ? "i-play" : "i-pause"); pb.setAttribute("aria-label", userPaused ? "הפעלת סרטוני הפתיחה" : "עצירת סרטוני הפתיחה"); };
+    pb.addEventListener("click", () => { userPaused = !userPaused; syncBtnHero(); sync(); });
+    heroMain.append(pb); syncBtnHero();
+
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(([en]) => { inView = en.isIntersecting; sync(); }, { threshold: 0.15 }).observe(stage);
+    }
+    if (!loaded) addEventListener("load", () => { loaded = true; sync(); }, { once: true });
+    else sync();
   }
 
   /* ---------- Testimonials (real ones only; section hidden while empty) ---------- */

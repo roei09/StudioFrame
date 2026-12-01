@@ -23,6 +23,7 @@
 <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="assets/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preload" href="assets/media/hero-main.webp" as="image" type="image/webp" fetchpriority="high">
 <link rel="preload" href="assets/fonts/karantina-700-hebrew.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/ibmplexsanshebrew-400-hebrew.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/styles.css">
@@ -143,17 +144,15 @@
     </div>
 
     <div class="stage" aria-hidden="true">
-      <div class="frame f-back scene-e"><svg class="prod p-sm"><use href="#p-box"/></svg><span class="tc">00:30</span></div>
-      <div class="frame f-main scene-b">
-        <svg class="prod"><use href="#p-serum"/></svg>
+      <div class="frame f-back scene-e has-video"><video class="hero-video" muted loop playsinline preload="none" width="360" height="640" poster="assets/media/hero-back.webp" aria-hidden="true"><source src="assets/media/hero-back.mp4" type="video/mp4"></video><span class="tc">00:21</span></div>
+      <div class="frame f-main scene-b has-video">
+        <video class="hero-video" muted loop playsinline preload="none" width="480" height="854" poster="assets/media/hero-main.webp" aria-hidden="true"><source src="assets/media/hero-main.mp4" type="video/mp4"></video>
         <span class="feed-ui"><span><svg><use href="#i-heart"/></svg></span><span><svg><use href="#i-comment"/></svg></span><span><svg><use href="#i-share"/></svg></span></span>
         <span class="handle">@המותג.שלכם</span>
         <span class="rec"></span>
-        <span class="caption"><span>רגע, זה באמת</span><span>נראה ככה בבית?</span></span>
-        <span class="scrub"><span></span></span>
-        <span class="tc">00:15</span>
+        <span class="tc">00:21</span>
       </div>
-      <div class="frame f-side scene-c"><svg class="prod p-sm"><use href="#p-lamp"/></svg><span class="tc">01:00</span></div>
+      <div class="frame f-side scene-c has-video"><video class="hero-video" muted loop playsinline preload="none" width="360" height="640" poster="assets/media/hero-side.webp" aria-hidden="true"><source src="assets/media/hero-side.mp4" type="video/mp4"></video><span class="tc">00:15</span></div>
       <div class="chip-float cf-script"><svg><use href="#i-check"/></svg><span>תסריט מאושר</span></div>
       <div class="chip-float cf-voice"><span class="wave"><i></i><i></i><i></i><i></i><i></i><i></i></span><span>קריינות בעברית</span></div>
     </div>

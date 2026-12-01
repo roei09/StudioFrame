@@ -73,8 +73,9 @@ window.SITE_CONFIG = {
      Update these if you cite newer sources. */
   market: { creatorMin: 350, creatorMax: 2500 },
 
-  /* Hero: optional real footage for the main frame (muted, looping, 9:16). */
-  hero: { video: "", webm: "", poster: "" },
+  /* Hero: the three frames on the home page play short silent clips of real work. They live directly in
+     index.html (assets/media/hero-main / hero-back / hero-side .mp4 + .webp poster). To swap a clip, replace those
+     files (vertical 9:16, no audio, ~8–10s, under ~0.7MB) and keep the same names. */
   /* "Every video includes", shown in three groups under the packages. Keep items short (one line). */
   packageIncludes: [
     { title: "רעיון ותסריט", icon: "idea", items: ["מחקר מוצר וקהל", "הוק ותסריט מקוריים בעברית", "אתם מאשרים לפני ההפקה"] },
