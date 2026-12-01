@@ -1390,3 +1390,30 @@ html.a11y-contrast .float-cta{background:#000 !important;color:#fff !important}
   .inc-group,.cmp-row{transition:border-color 200ms var(--ease-out)}
   .pricing .includes li.inc-group:hover{border-color:rgb(var(--key-ink-rgb) / .35)}
 }
+
+/* =====================================================================
+   Design consistency pass
+   ===================================================================== */
+/* Primary (order) buttons: a touch of depth, clear hover and press feedback */
+.theme-light .btn-primary{background:linear-gradient(180deg,#6A4BF0 0%,var(--key-ink) 100%);border-color:transparent;
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / .2),0 12px 26px -14px rgb(var(--key-ink-rgb) / .8)}
+@media (hover:hover) and (pointer:fine){
+  .theme-light .btn-primary:hover{background:linear-gradient(180deg,#7458F4 0%,#4E2FD6 100%);transform:translateY(-1px);box-shadow:inset 0 1px 0 rgb(255 255 255 / .25),0 16px 30px -14px rgb(var(--key-ink-rgb) / .9)}
+}
+.btn{transition:background-color 200ms var(--ease-out),border-color 200ms var(--ease-out),box-shadow 200ms var(--ease-out),transform 160ms var(--ease-out),color 200ms var(--ease-out)}
+.theme-light .btn-primary:active{transform:scale(.97)}
+.btn-ghost{background:#fff}
+
+/* One radius scale: panels 20px, inner blocks 14px, pills round */
+.plan,.cmp-table,.review,.pricing .includes li.inc-group,.why-item,.ruler,.lead{border-radius:var(--radius-panel)}
+.cmp-row:not(.cmp-headrow),.plan-feats .feat-gift,.rev-slot p,.why-time{border-radius:14px}
+
+/* Portfolio cards: depth and a calm hover */
+.clip-frame{box-shadow:0 22px 44px -30px rgb(var(--shadow-rgb) / .55)}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .clip-frame{transition:transform 300ms var(--ease-out),box-shadow 300ms var(--ease-out),border-color 300ms var(--ease-out)}
+  .clip:hover .clip-frame{box-shadow:0 30px 56px -30px rgb(var(--key-ink-rgb) / .55)}
+}
+.clip-meta h3{font-weight:700}
+html.a11y-contrast .theme-light .btn-primary,html.a11y-contrast .btn-primary{background:#000 !important;box-shadow:none !important}
+@media (min-width:761px){html{scroll-padding-bottom:96px}}

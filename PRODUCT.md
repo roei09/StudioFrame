@@ -15,7 +15,7 @@ Conversion paths: WhatsApp (prefilled per package), lead form, "see work".
 Israeli e-commerce owners and media buyers, mostly arriving on **mobile** from Instagram/TikTok ads. Skeptical of "AI" quality; care about speed, cost, and whether it looks real.
 
 ## Hard constraints (from the client)
-- **Update 2026-11-30:** the client supplied their own brand, TAKE1 (renamed from the earlier StudioFrame on 2026-11-30) (logo in `assets/brand/`, set in `site-config.js`). Original constraint, kept for reference: **No business name, no logo, no invented brand.** Neutral logo slot in header and footer, swappable SVG/image. Site must look complete without it.
+- **Update 2026-11-30:** the client supplied their own brand, TAKE1 (logo in `assets/brand/`, set in `site-config.js`). Original constraint, kept for reference: **No business name, no logo, no invented brand.** Neutral logo slot in header and footer, swappable SVG/image. Site must look complete without it.
 - All brand data in one config file: name, logo, colors, contact, WhatsApp, email, socials, titles, prices/packages, video sources.
 - No fake testimonials, results, client work, conversion stats, or unsourced competitor costs. Sample videos without real clients are labeled as concept samples.
 - No invented prices or discounts; prices editable in config.
