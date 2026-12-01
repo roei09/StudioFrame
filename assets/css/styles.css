@@ -1417,3 +1417,9 @@ html.a11y-contrast .float-cta{background:#000 !important;color:#fff !important}
 .clip-meta h3{font-weight:700}
 html.a11y-contrast .theme-light .btn-primary,html.a11y-contrast .btn-primary{background:#000 !important;box-shadow:none !important}
 @media (min-width:761px){html{scroll-padding-bottom:96px}}
+
+/* Single CTA in the phone bar; copy-message fallback */
+@media (max-width:760px){.mobile-bar{grid-template-columns:1fr}}
+.btn-wa{background:#25D366 !important;color:#0B2E1A !important;border-color:#25D366 !important}
+.lead-copy{min-height:44px;font-size:var(--step--1);font-weight:600;color:var(--light-muted)}
+.form-status a{color:var(--key-ink);font-weight:600}

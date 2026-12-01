@@ -78,7 +78,7 @@ window.SITE_CONFIG = {
   packageIncludes: [
     { title: "רעיון ותסריט", icon: "idea", items: ["מחקר מוצר וקהל", "הוק ותסריט מקוריים בעברית", "אתם מאשרים לפני ההפקה"] },
     { title: "הפקה ועריכה", icon: "film", items: ["בימוי כל סצנה, בלי תבניות", "עריכה, מוזיקה וכתוביות", "קריינות בעברית"] },
-    { title: "מסירה וזכויות", icon: "box", items: ["MP4 אנכי 9:16, מוכן להעלאה", "תוך 24–48 שעות מאישור התסריט", "שימוש ללא הגבלת זמן, גם במודעות", "תיקון אחד בחינם בכל הזמנה"] }
+    { title: "מסירה וזכויות", icon: "box", items: ["MP4 אנכי 9:16, מוכן להעלאה", "תוך 24–48 שעות מאישור התסריט", "שימוש ללא הגבלת זמן, גם במודעות"] }
   ],
   /* Showreel (portfolio). To add a real video, copy one entry and fill in:
        title     – short name shown under the card
@@ -94,11 +94,13 @@ window.SITE_CONFIG = {
   showreel: [
     // hook: the opening line, shown as a caption on the frame while there is no video yet
     // art: built-in product illustration shown until a real video/poster exists (serum, box, lamp, charger, shaker, jar)
-    { title: "שגרת בוקר עם סרום פנים", category: "Beauty & Skincare",    type: "הדגמת מוצר", length: "00:30", art: "serum", hook: ["שלושה שבועות", "עם הסרום הזה"], src: "", webm: "", poster: "", concept: true },
+    { title: "שואב שחורים לפנים: לפני ואחרי", category: "Beauty & Skincare", type: "לפני ואחרי", length: "00:21", src: "assets/media/work-01.mp4", poster: "assets/media/work-01.webp", concept: false },
+    { title: "מכשיר לניקוי נקבוביות: הדגמה", category: "Beauty & Skincare", type: "הדגמת מוצר", length: "00:15", src: "assets/media/work-02.mp4", poster: "assets/media/work-02.webp", concept: false },
+{ title: "שגרת בוקר עם סרום פנים", category: "Beauty & Skincare",    type: "הדגמת מוצר", length: "00:30", art: "serum", hook: ["שלושה שבועות", "עם הסרום הזה"], src: "", webm: "", poster: "", concept: true },
     { title: "פתיחת קופסה ראשונה",     category: "Unboxing",              type: "Unboxing",    length: "00:15", art: "box", hook: ["לא ציפיתי", "למה שיש בפנים"], src: "", webm: "", poster: "", concept: true },
     { title: "מנורת לילה לחדר השינה",  category: "Home & Lifestyle",      type: "Lifestyle",   length: "00:30", art: "lamp", hook: ["החדר שלי", "בעשר בלילה"], src: "", webm: "", poster: "", concept: true },
     { title: "מטען אלחוטי לרכב",        category: "Gadgets",               type: "פתרון לבעיה", length: "00:15", art: "charger", hook: ["נמאס מכבלים", "על הדשבורד?"], src: "", webm: "", poster: "", concept: true },
     { title: "בקבוק שייקר לאימון",      category: "Health & Fitness",      type: "הוק מהיר",    length: "00:15", art: "shaker", hook: ["בלי גושים", "גם אחרי שעה"], src: "", webm: "", poster: "", concept: true },
-    { title: "איך משתמשים ב-3 צעדים",   category: "Product Demonstration", type: "מדריך שימוש", length: "00:60", art: "jar", hook: ["שלושה צעדים", "וזה מוכן"], src: "", webm: "", poster: "", concept: true }
+    { title: "איך משתמשים ב-3 צעדים",   category: "Product Demonstration", type: "מדריך שימוש", length: "01:00", art: "jar", hook: ["שלושה צעדים", "וזה מוכן"], src: "", webm: "", poster: "", concept: true }
   ]
 };

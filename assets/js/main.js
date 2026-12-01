@@ -45,6 +45,9 @@
   const floatCta = $("[data-float-cta]");
   if (floatCta && waNumber) { floatCta.classList.add("is-wa"); $(".float-label", floatCta).textContent = "כתבו לנו בוואטסאפ"; }
 
+  const barCta = $("[data-bar-cta]");
+  if (barCta && waNumber) { barCta.href = waUrl("היי, ראיתי את האתר ואשמח לשמוע על סרטון למוצר שלי."); barCta.target = "_blank"; barCta.rel = "noopener"; barCta.classList.add("btn-wa"); barCta.textContent = "כתבו לנו בוואטסאפ"; }
+
   /* ---------- Footer contact ---------- */
   const contactList = $("[data-contact]");
   if (contactList) {
@@ -302,9 +305,16 @@
   }
 
   /* ---------- Testimonials (real ones only; section hidden while empty) ---------- */
-  const reviewsEl = $("[data-reviews]");
   const reviews = (C.testimonials || []).filter((r) => r && r.quote && r.name);
-  if (reviewsEl && reviews.length) {
+  let reviewsEl = null;
+  if (reviews.length && $("#pricing")) {
+    const sec = document.createElement("section");
+    sec.className = "reviews theme-light"; sec.id = "reviews"; sec.setAttribute("aria-labelledby", "reviews-title");
+    sec.innerHTML = `<div class="wrap"><div class="section-head reviews-head"><h2 id="reviews-title" class="display h2">מה אומרים עלינו</h2></div><ul class="reviews-list" data-reviews></ul></div>`;
+    $("#pricing").before(sec);
+    reviewsEl = $("[data-reviews]", sec);
+  }
+  if (reviewsEl) {
     reviewsEl.innerHTML = reviews.map((r) => `<li class="review"><blockquote><p>${esc(r.quote)}</p></blockquote>
       <p class="review-by"><strong>${esc(r.name)}</strong>${r.business ? `, ${r.link ? `<a href="${esc(r.link)}" target="_blank" rel="noopener nofollow">${esc(r.business)}</a>` : esc(r.business)}` : ""}</p></li>`).join("");
     reviewsEl.closest("section").hidden = false;
@@ -336,12 +346,14 @@
     let len = lengths.includes(Number(C.defaultLength)) ? Number(C.defaultLength) : lengths[0];
 
     // Length switch (15 / 30 / 60 seconds)
-    const sw = document.createElement("div");
+    // Reuse the pre-rendered controls in the HTML when present (no duplicates)
+    const sw = $(".len-switch") || document.createElement("div");
+    const swStatic = sw.isConnected;
     sw.className = "len-switch"; sw.setAttribute("role", "group"); sw.setAttribute("aria-label", "אורך הסרטון");
     sw.innerHTML = `<span class="len-label">אורך הסרטון:</span>` +
       lengths.map((l) => `<button type="button" data-len="${l}" aria-pressed="false"><bdi dir="ltr">${l}</bdi> שניות</button>`).join("");
-    if (lengths.length) rates.before(sw);
-    if (C.vatIncluded) { const v = document.createElement("p"); v.className = "vat-note"; v.textContent = "כל המחירים כוללים מע\"מ. בלי עלויות נוספות שמתגלות בסוף."; sw.after(v); }
+    if (lengths.length && !swStatic) rates.before(sw);
+    if (C.vatIncluded && !$(".vat-note")) { const v = document.createElement("p"); v.className = "vat-note"; v.textContent = "כל המחירים כוללים מע\"מ. בלי עלויות נוספות שמתגלות בסוף."; sw.after(v); }
 
 
     const revSlot = $("[data-rev-note]");
@@ -387,9 +399,9 @@
     };    sw.addEventListener("click", (e) => { const b = e.target.closest("[data-len]"); if (!b) return; len = Number(b.dataset.len); render(); syncHint(); });
 
     // Phone: packages swipe sideways; dots show which one is in view
-    const hint = document.createElement("div");
+    const hint = $(".swipe-hint") || document.createElement("div");
     hint.className = "swipe-hint"; hint.setAttribute("aria-hidden", "true");
-    rates.after(hint);
+    if (!hint.isConnected) rates.after(hint);
     const syncHint = () => {
       const cards = $$(".plan", rates).sort((a, b) => b.getBoundingClientRect().right - a.getBoundingClientRect().right);
       if (hint.children.length !== cards.length) hint.innerHTML = cards.map(() => "<span></span>").join("");
@@ -457,20 +469,15 @@
     $$("input[required]", form).forEach((i) => i.addEventListener("blur", () => { if (i.value) check(i); }));
     $$("input[required]", form).forEach((i) => i.addEventListener("input", () => { if (i.getAttribute("aria-invalid")) check(i); }));
 
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
+    const valid = () => {
       status.className = "form-status";
-      const inputs = $$("input[required]", form);
-      const bad = inputs.filter((i) => !check(i));
-      if (bad.length) { bad[0].focus(); status.textContent = ""; return; }
-      if (!waNumber) {
-        status.classList.add("is-error");
-        status.textContent = "הטופס עוד לא מחובר (חסר מספר וואטסאפ בקובץ ההגדרות).";
-        console.warn("SITE_CONFIG.contact.whatsapp is empty: the lead form cannot deliver.");
-        return;
-      }
+      const bad = $$("input[required]", form).filter((i) => !check(i));
+      if (bad.length) { bad[0].focus(); status.textContent = ""; return false; }
+      return true;
+    };
+    const buildText = () => {
       const d = Object.fromEntries(new FormData(form));
-      const text = [
+      return [
         "היי, ראיתי את האתר ואשמח לסרטון למוצר שלי.",
         `שם: ${d.name}`,
         `העסק: ${d.business}`,
@@ -478,6 +485,50 @@
         `כמות: ${d.qty}`,
         `אורך: ${d.length === "?" ? "עוד לא יודע/ת" : d.length + " שניות"}`
       ].join("\n");
+    };
+
+    // Fallback for desktops without WhatsApp: copy the ready message
+    const copyBtn = $("[data-copy-msg]", form);
+    if (copyBtn) copyBtn.addEventListener("click", async () => {
+      if (!valid()) return;
+      const text = buildText();
+      // Clipboard API can stall or be blocked: give it 1.5s, then fall back to a hidden textarea copy
+      const legacyCopy = () => {
+        const ta = document.createElement("textarea");
+        ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;inset-inline-start:-9999px";
+        document.body.append(ta); ta.select();
+        let ok = false; try { ok = document.execCommand("copy"); } catch {}
+        ta.remove(); copyBtn.focus();
+        if (!ok) throw new Error("copy failed");
+      };
+      try {
+        try {
+          if (!navigator.clipboard) throw new Error("no clipboard");
+          await Promise.race([navigator.clipboard.writeText(text), new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 1500))]);
+        } catch { legacyCopy(); }
+        status.classList.add("is-ok");
+        const mail = C.contact && C.contact.email;
+        status.innerHTML = mail
+          ? `ההודעה הועתקה. אפשר להדביק אותה בכל אפליקציה, או <a href="mailto:${esc(mail)}?subject=${encodeURIComponent("סרטון למוצר")}&body=${encodeURIComponent(text)}">לשלוח במייל</a>.`
+          : "ההודעה הועתקה. אפשר להדביק אותה בוואטסאפ בטלפון או בכל אפליקציה אחרת.";
+        copyBtn.textContent = "הועתק ✓";
+        setTimeout(() => (copyBtn.textContent = "אין לכם וואטסאפ במחשב? העתקת ההודעה"), 2500);
+      } catch {
+        status.classList.add("is-error");
+        status.textContent = "לא הצלחנו להעתיק אוטומטית. סמנו את הפרטים והעתיקו ידנית.";
+      }
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!valid()) return;
+      if (!waNumber) {
+        status.classList.add("is-error");
+        status.textContent = "הטופס עוד לא מחובר (חסר מספר וואטסאפ בקובץ ההגדרות).";
+        console.warn("SITE_CONFIG.contact.whatsapp is empty: the lead form cannot deliver.");
+        return;
+      }
+      const text = buildText();
       const w = window.open(waUrl(text), "_blank", "noopener");
       if (!w) location.href = waUrl(text);
       status.classList.add("is-ok");
