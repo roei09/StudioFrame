@@ -315,9 +315,12 @@
       });
 
       track.addEventListener("click", (e) => {
-        const ex = e.target.closest("[data-expand]"); if (!ex) return;
-        const v = $("video", ex.closest(".clip-frame"));
-        open(Number(v.dataset.idx), ex);
+        const ex = e.target.closest("[data-expand]");
+        // A tap anywhere on a video (not on its small buttons) also opens the large player: easier on phones
+        const frame = e.target.closest(".clip-frame");
+        if (!ex && (!frame || e.target.closest("button"))) return;
+        const v = $("video", ex ? ex.closest(".clip-frame") : frame); if (!v) return;
+        open(Number(v.dataset.idx), ex || $("[data-expand]", frame));
       });
     }
     // Prev / next (RTL: scrollLeft is 0 at the start and negative going forward)
@@ -576,7 +579,10 @@
     const getQuote = () => {
       const n = Number(qtySel && qtySel.value), l = Number(lenSel && lenSel.value);
       const total = n && l ? Number((PL[l] || {})[n]) : 0;
-      return total > 0 ? { n, l, total, per: total / n } : null;
+      const single = l ? Number((PL[l] || {})[1]) : 0;
+      // Saving = the same number of single videos at this length minus the package price (same math as the cards)
+      const save = total > 0 && n > 1 && single > 0 && single * n > total ? single * n - total : 0;
+      return total > 0 ? { n, l, total, per: total / n, save, single } : null;
     };
     const qtyLabel = (n) => (n === 1 ? "סרטון אחד" : `${n} סרטונים`);
     const renderQuote = () => {
@@ -585,7 +591,8 @@
       quoteEl.classList.toggle("is-open", !q);
       quoteEl.innerHTML = q
         ? `<p class="quote-total"><span>המחיר לפי המחירון</span><strong><bdi dir="ltr" data-q-total>${fmtS(q.total)}</bdi> ${curS}</strong></p>
-           <p class="quote-meta" data-q-meta><span data-q-what>${qtyLabel(q.n)} של <bdi dir="ltr">${q.l}</bdi> שניות</span>${q.n > 1 ? `<span><bdi dir="ltr" data-q-per>${fmtS(q.per)}</bdi> ${curS} לסרטון בממוצע</span>` : ""}${C.vatIncluded ? "<span>כולל מע\"מ</span>" : ""}</p>`
+           <p class="quote-meta" data-q-meta><span data-q-what>${qtyLabel(q.n)} של <bdi dir="ltr">${q.l}</bdi> שניות</span>${q.n > 1 ? `<span><bdi dir="ltr" data-q-per>${fmtS(q.per)}</bdi> ${curS} לסרטון בממוצע</span>` : ""}${C.vatIncluded ? "<span>כולל מע\"מ</span>" : ""}</p>
+           ${q.save ? `<p class="quote-save">חוסכים <bdi dir="ltr" data-q-save>${fmtS(q.save)}</bdi> ${curS} לעומת ${q.n} סרטונים בודדים (<bdi dir="ltr">${fmtS(q.single * q.n)}</bdi> ${curS})</p>` : ""}`
         : `<p class="quote-open">בחרו כמות ואורך כדי לראות את המחיר. לא בטוחים? השאירו "עוד לא יודע/ת" ונעזור לכם לבחור.</p>`;
     };
     [qtySel, lenSel].forEach((s) => s && s.addEventListener("change", renderQuote));
@@ -604,6 +611,7 @@
         `כמות: ${qtyText}`,
         `אורך: ${d.length === "?" ? "עוד לא יודע/ת" : d.length + " שניות"}`
       ].concat(q ? [`מחיר לפי המחירון: ${fmtS(q.total)} ${curS}${q.n > 1 ? ` (${fmtS(q.per)} ${curS} לסרטון בממוצע)` : ""}${C.vatIncluded ? ", כולל מע\"מ" : ""}`] : [])
+        .concat(q && q.save ? [`חיסכון לעומת ${q.n} סרטונים בודדים: ${fmtS(q.save)} ${curS}`] : [])
         .concat(d.ref ? [`ראיתי באתר את הסרטון: ${d.ref}`] : []).join("\n");
     };
 

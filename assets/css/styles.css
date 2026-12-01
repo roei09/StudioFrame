@@ -1198,8 +1198,9 @@ html.a11y-contrast .plan-pill{background:#fff !important;color:#000 !important;b
 }
 @media (min-width:961px) and (max-width:1180px){.showreel .reel-track{--cols:4}}
 @media (max-width:960px){.showreel .filters{justify-content:flex-start}}
-@media (min-width:1181px){.showreel .reel-track{--cols:6;--gap:20px}.showreel .clip{max-width:240px}}
-@media (min-width:961px) and (max-width:1180px){.showreel .reel-track{--cols:3}.showreel .clip{max-width:260px}}
+/* 4 columns on desktop: 8 clips = a balanced 4x2, and each 9:16 player is wide enough for its controls and captions */
+@media (min-width:1181px){.showreel .reel-track{--cols:4;--gap:28px}.showreel .clip{max-width:290px}}
+@media (min-width:961px) and (max-width:1180px){.showreel .reel-track{--cols:4;--gap:20px}.showreel .clip{max-width:250px}}
 
 /* =====================================================================
    Phone pass 2: comparison, lengths, pricing, inclusions
@@ -1433,6 +1434,9 @@ html.a11y-contrast .theme-light .btn-primary,html.a11y-contrast .btn-primary{bac
 .form-status a{color:var(--key-ink);font-weight:600}
 
 .btn[hidden]{display:none}
+.clip-frame:has(video){cursor:zoom-in}
+/* Hero mockup: the voice chip sits on the far side of the main frame so it never covers the @handle */
+@media (min-width:861px){.cf-voice{inset-inline-start:auto;inset-inline-end:0;bottom:2%}}
 
 /* Order form: live price summary + clearer field states */
 .quote{display:grid;gap:4px;padding:14px 16px;border-radius:14px;background:rgb(var(--key-ink-rgb) / .06);border:1px solid rgb(var(--key-ink-rgb) / .18)}
@@ -1442,6 +1446,8 @@ html.a11y-contrast .theme-light .btn-primary,html.a11y-contrast .btn-primary{bac
 .quote-meta span+span::before{content:"·";margin-inline-end:14px;color:rgb(var(--key-ink-rgb) / .45)}
 .quote-meta span:first-child{flex-basis:100%}
 .quote-meta span:first-child+span::before{content:none}
+.quote-save{justify-self:start;margin-top:4px;padding:3px 10px;border-radius:999px;background:#E3F5EA;color:#1D5E38;font-size:var(--step--1);font-weight:600}
+html.a11y-contrast .quote-save{background:#fff !important;border:1px solid #000}
 .quote-open{color:var(--light-muted);font-size:var(--step--1)}
 .field .hint{color:var(--light-muted);font-size:.8125rem;line-height:1.5}
 .field .err{display:flex;gap:6px;align-items:flex-start;font-weight:600;line-height:1.5}
